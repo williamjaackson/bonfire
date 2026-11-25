@@ -1,0 +1,22 @@
+# Forklift keeps Bonfire up to date with T3 Code.
+# https://github.com/williamjaackson/forklift
+
+upstream: pingdotgg/t3code
+
+# Upstream's CI, release and triage automation targets upstream's own
+# infrastructure and must not run here.
+drop:
+  - .github/workflows/**
+
+regenerate:
+  pnpm-lock.yaml: pnpm install --lockfile-only
+
+# A merge lands only if it installs and typechecks.
+verify:
+  - pnpm install --frozen-lockfile
+  - name: typecheck
+    run: pnpm tc
+
+# Resolves conflicts the rules above cannot. Merges it touches always go
+# through a pull request.
+agent: claude
