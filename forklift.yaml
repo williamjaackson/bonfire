@@ -4,13 +4,20 @@
 upstream: pingdotgg/t3code
 
 # Upstream's CI, release and triage automation targets upstream's own
-# infrastructure and must not run here.
+# infrastructure and must not run here. The two release workflows are Bonfire's
+# own (see `ours`); they keep upstream's file names because the release scripts
+# and their tests refer to them.
 drop:
-  - .github/workflows/**
+  - .github/workflows/!(release.yml|release-desktop.yml)
+  - .github/workflows/*/**
 
-# Bonfire's own artwork and front page. Upstream's changes to these are never
-# taken. A file upstream adds under one of these paths still arrives.
+# Bonfire's own artwork, front page and release pipeline. Upstream's changes to
+# these are never taken. A file upstream adds under one of these paths still
+# arrives.
 ours:
+  - .github/workflows/release.yml
+  - .github/workflows/release-desktop.yml
+  - docs/operations/03_release.md
   - README.md
   - assets/**
   - apps/web/public/*.{png,ico}
@@ -149,6 +156,13 @@ notes: |
   PostHog key, upstream's Clerk keys, the npm package `t3`, or the repository
   pingdotgg/t3code. Links for users go to
   https://github.com/williamjaackson/bonfire or are removed.
+
+  Bonfire publishes its own builds to this repository's GitHub Releases, and
+  the update feed of a released build and every release lookup read them from
+  there. .github/workflows/release.yml and release-desktop.yml are Bonfire's
+  and run upstream's release scripts, so keep those scripts working with them
+  (docs/operations/03_release.md). Bonfire never changes `version` in a
+  package.json, so upstream's version bumps are taken as they come.
 
   Bonfire must keep saying it is unofficial. Keep the attribution in README.md,
   in docs/user/faq.md, and in Settings → About on web and mobile, where the

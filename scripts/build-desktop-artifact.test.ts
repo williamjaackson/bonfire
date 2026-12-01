@@ -38,6 +38,7 @@ import {
   MissingMacPasskeyProvisioningProfileError,
   packWindowsServerAsar,
   preflightWindowsDesktopBuild,
+  renderMacEntitlements,
   renderMacPasskeyEntitlements,
   resolveMacFileExclusions,
   resolveMacWebAuthnEntitlements,
@@ -1702,6 +1703,23 @@ it.layer(NodeServices.layer)("build-desktop-artifact", (it) => {
       /<key>com\.apple\.developer\.web-browser\.public-key-credential<\/key>\s*<true\/>/u,
     );
   });
+
+  it.effect("signs a macOS build without a provisioning profile, leaving passkeys off", () =>
+    Effect.gen(function* () {
+      const entitlements = renderMacEntitlements();
+      assert.include(entitlements, "<key>com.apple.security.cs.allow-jit</key>");
+      assert.match(entitlements, /<key>com\.apple\.security\.device\.camera<\/key>\s*<true\/>/u);
+      assert.notInclude(entitlements, "com.apple.developer");
+      assert.notInclude(entitlements, "com.apple.application-identifier");
+
+      const config = yield* createBuildConfig("mac", "dmg", "0.0.33", true, false, undefined, {
+        entitlementsPath: "/stage/entitlements.mac.plist",
+        provisioningProfilePath: undefined,
+      });
+      assert.nestedPropertyVal(config, "mac.entitlements", "/stage/entitlements.mac.plist");
+      assert.notNestedProperty(config, "mac.provisioningProfile");
+    }),
+  );
 
   it("rejects incomplete macOS passkey signing configuration", () => {
     const captureError = (env: Readonly<Record<string, string | undefined>>) => {
