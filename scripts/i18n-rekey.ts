@@ -71,7 +71,25 @@ function comparable(entry: Entry): string {
   return JSON.stringify(join(entry));
 }
 
+// A merge can hand this script upstream's copy of a catalog. That copy has no translation for a
+// string only this fork has: one it added, or one it reworded beyond what forklift.yaml renames.
+// Those come from the catalog as last committed here; during a merge, HEAD is the fork.
+function committed(file: string): Catalog {
+  const shown = NodeChildProcess.spawnSync(
+    "git",
+    ["show", `HEAD:${NodePath.relative(root, file).split(NodePath.sep).join("/")}`],
+    { cwd: root, encoding: "utf8", maxBuffer: 1 << 28 },
+  );
+  if (shown.status !== 0) return {};
+  try {
+    return JSON.parse(shown.stdout) as Catalog;
+  } catch {
+    return {};
+  }
+}
+
 let moved = 0;
+let kept = 0;
 const untranslated: string[] = [];
 const written: string[] = [];
 
@@ -128,10 +146,22 @@ for (const [app, [command, ...args]] of Object.entries(GENERATE)) {
     if (next !== undefined) rekeyed.set(key, next);
   }
   const placed = new Set(rekeyed.values());
+  const own = new Map<string, Catalog>(
+    (config.locales as string[]).map((locale) => [locale, committed(catalogFile(locale))]),
+  );
+  // A key is a hash of the English, so this fork's entry under the same key translates the same text.
+  const ownTranslation = (locale: string, key: string): Entry | undefined => {
+    const entry = own.get(locale)?.[key];
+    return entry !== undefined && comparable(entry) !== comparable(source[key]!)
+      ? entry
+      : undefined;
+  };
   for (const [key, entry] of Object.entries(source)) {
-    if (!Object.hasOwn(sourceBefore, key) && !placed.has(key)) {
-      untranslated.push(`${app}: ${key} ${JSON.stringify(entry)}`);
+    if (Object.hasOwn(sourceBefore, key) || placed.has(key)) continue;
+    if ((config.locales as string[]).some((locale) => ownTranslation(locale, key) !== undefined)) {
+      continue;
     }
+    untranslated.push(`${app}: ${key} ${JSON.stringify(entry)}`);
   }
 
   for (const locale of [config.defaultLocale, ...config.locales]) {
@@ -143,7 +173,10 @@ for (const [app, [command, ...args]] of Object.entries(GENERATE)) {
       if (target !== key && locale !== config.defaultLocale) moved += 1;
     }
     for (const [key, entry] of Object.entries(source)) {
-      if (!Object.hasOwn(catalog, key)) catalog[key] = entry;
+      if (Object.hasOwn(catalog, key)) continue;
+      const translation = ownTranslation(locale, key);
+      catalog[key] = translation ?? entry;
+      if (translation !== undefined) kept += 1;
     }
     NodeFS.writeFileSync(catalogFile(locale), `${JSON.stringify(catalog, null, 2)}\n`);
     written.push(catalogFile(locale));
@@ -164,6 +197,7 @@ if (fmt.status !== 0) {
 }
 
 console.log(`Moved ${moved} translations to new keys.`);
+if (kept > 0) console.log(`Kept ${kept} translations only this fork has.`);
 if (untranslated.length > 0) {
   console.log(
     `${untranslated.length} new strings hold English in every locale until translated:\n${untranslated.join("\n")}`,
