@@ -128,8 +128,13 @@ verify:
     run: pnpm tc
 
 # Resolves conflicts the rules above cannot. Merges it touches always go
-# through a pull request.
-agent: claude
+# through a pull request. This is Forklift's built-in `claude` command with the
+# model pinned: Forklift has no model setting, and without `--model` the merge
+# runs on whatever the machine's Claude Code defaults to.
+agent:
+  run: >-
+    claude -p --model claude-opus-5-5 --permission-mode acceptEdits
+    --allowedTools "Read,Edit,Write,Glob,Grep,Bash(git status:*),Bash(git diff:*),Bash(git log:*),Bash(git show:*),Bash(git add:*),Bash(git rm:*)"
 
 notes: |
   Bonfire is an unofficial, independent fork of T3 Code. It must never present
