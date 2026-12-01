@@ -1,67 +1,81 @@
 # Release Runbook
 
-Unified release workflow: `.github/workflows/release.yml`. Beta is a product label, not a release channel—channels remain `stable` and `nightly` (plus `preview` for maintainer test builds).
+Bonfire publishes its own builds to this repository's GitHub Releases from `.github/workflows/release.yml`, which calls `release-desktop.yml` once per desktop target. Both files are Bonfire's: `forklift.yaml` lists them under `ours`, so an upstream sync never replaces them. They reuse upstream's release scripts under `scripts/` and `.github/scripts/`, which is why they keep upstream's file names.
+
+A release is GitHub Releases only. There is no npm package, hosted web app, package-manager listing or mobile build, and no tests run before a release: the launch checks on macOS arm64 and Linux x64 are the gate.
 
 ## Channels and triggers
 
-- **Stable (`channel=stable` on `main`, or pushing a `vX.Y.Z` tag):** Manual dispatch promotes the **latest published nightly commit** (not `main` HEAD) using its base version unless overridden. Pushing a `vX.Y.Z` tag ships that exact commit. Finalization commits version bumps to `main` using `RELEASE_APP_ID` / `RELEASE_APP_PRIVATE_KEY`.
-- **Nightly (scheduled every 30 min when new commits exist and >=6 h elapsed, or manual `channel=nightly` on `main`):** Publishes a GitHub prerelease, `nightly` desktop updater channel, `nightly` npm dist-tag, hosted `nightly` web alias, and marketing site. Does not bump versions on `main`.
-  - Pause/resume automatic nightlies: `gh variable set PAUSE_NIGHTLY -b true -R pingdotgg/t3code` / `gh variable delete PAUSE_NIGHTLY -R pingdotgg/t3code`.
-- **Preview (`channel=preview`, any branch—default dispatch channel):** Exercises build, signing, notarization, and smoke tests into a **draft** GitHub release and skips npm, web, AUR, and announcements. **Never publish a preview draft or push a test tag**—there is no dry-run tag path (any non-nightly `v*` tag publishes stable), and published preview tags hide nightlies from the update feed. Rebase onto `main` before dispatching `preview`.
-- **PR macOS previews:** Applying the `preview:mac` label triggers a two-workflow split (`desktop-macos-preview.yml` builds the untrusted JS bundle; `desktop-macos-preview-publish.yml` checks author trust against `main`'s `.github/VOUCHED.td`, packages/signs using `main`, and publishes to rolling `desktop-preview`). One-shot per commit; label is removed automatically.
+- **Nightly** (scheduled daily, or dispatch `channel=nightly` on `main`): a scheduled run publishes only when `main` has commits the last nightly lacks. Publishes a GitHub prerelease that the `nightly` update track follows.
+  - Pause or resume scheduled nightlies: `gh variable set PAUSE_NIGHTLY -b true` / `gh variable delete PAUSE_NIGHTLY`.
+- **Stable** (dispatch `channel=stable` on `main`): builds the commit of the **latest published nightly**, not `main` HEAD, under the version that nightly previewed unless `version` overrides it. Stable never ships a commit nightly users have not run, so the first stable needs a nightly first.
+- **Preview** (dispatch `channel=preview` on any branch, the default): runs the whole pipeline into a **draft** release with no update feed. Use it to test a change to the pipeline. **Never publish a preview draft**: a published preview has a tag, and tags are how versions are counted (below).
 
-## Critical release invariants
+## Versions come from tags
 
-- **Server self-update ordering:** Connected servers update to the exact client version by downloading the GitHub Release CLI archive (or `npx t3@<version>`). Keep the release graph order strictly: `release` (CLI archives + `SHA256SUMS` + desktop installers) → `publish_cli` (`t3` npm launcher) → `deploy_web` (hosted channel alias). Never publish clients before the archives and npm launcher exist.
-- **Standalone CLI archives & Node pin:** `engines.node` in root `package.json` must stay exact (Node SEA builds reject mismatches). There is no macOS x64 CLI archive (SEA is unsupported there; x64 desktop uses Electron).
-- **Smoke fixture:** `scripts/fixtures/desktop-launch` is intentionally an old SQLite snapshot to verify forward migrations on packaged builds—never regenerate it on schema changes.
-- **Hosted web & marketing:** Vercel Git auto-deployments stay disabled (`apps/{web,marketing}/vercel.ts`). Releases build with `--skip-domain` and alias `app.t3.codes` / `latest.app.t3.codes` (stable) or `nightly.app.t3.codes` + marketing (nightly) only after publication.
+Bonfire never commits a version bump. Upstream bumps the same `version` lines on its own releases, so a bump here would conflict on every sync. Instead, `Resolve release version` takes the higher of `apps/desktop/package.json` and the newest stable tag, and a nightly is one patch above that: after `v0.1.14` ships, nightlies are `0.1.15-nightly.<date>.<run>` whatever `package.json` says.
+
+Two things follow:
+
+- **Never push upstream's `v*` tags to this repository.** They would be counted as Bonfire releases.
+- A stable tag is the only record of a stable version. Deleting one moves nightly versions backwards, and installs do not update to a lower version.
+
+## Invariants
+
+- **All six targets or none.** The updater reads one manifest per platform that names both architectures, and `scripts/merge-release-update-manifests.ts` refuses a release where one is missing.
+- **Every Mac build is signed by the same Apple team.** macOS installs an update only when it satisfies the running app's code signature, so an unsigned or differently signed release strands every Mac on the version before it. The Mac jobs fail a nightly or stable run when the signing secrets are missing; only previews may build unsigned.
+- **A release is a draft until every asset is attached.** Desktop apps update connected servers from the release's CLI archives and `SHA256SUMS` as soon as they see it.
+- **`engines.node` in the root `package.json` stays exact.** The standalone CLI embeds that Node, and a mismatch fails the build. There is no macOS x64 CLI archive: Node single-executables do not run there.
+- **`scripts/fixtures/desktop-launch` is an old database on purpose.** The launch check proves a packaged build migrates it forward. Do not regenerate it on schema changes.
+- **Windows builds are unsigned.** SmartScreen warns on first install; updates are not affected.
 
 ## Update feed
 
-Nightly installs check `releases.atom` (the 10 newest git tags), then the `update-feed` release's `nightly.json` pointer, then the GitHub API as fallback. **Never delete the `update-feed` release.**
+A nightly install finds the newest nightly through `nightly.json` on the `update-feed` release, which the `update_feed` job rewrites after every nightly and on every scheduled run. **Never delete the `update-feed` release.**
 
-- If `Check the update feed` fails because stray/preview tags pushed the newest nightly out of `releases.atom`, delete the unneeded tags (`git push origin :refs/tags/<tag>`—converting a release to draft keeps its tag).
-- **To pull a bad nightly:** delete its release and tag, run `gh release delete-asset update-feed nightly.json` (so installs fall back until the next tick rewrites it), and move npm's `nightly` dist-tag back with `npm dist-tag add t3@<last-good> nightly`.
-
-## T3 Connect relay deployment
-
-`.github/workflows/deploy-relay.yml` deploys Alchemy stage `prod` on every push to `main`. See [infra/relay/README.md](../../infra/relay/README.md#deployment-ci) for required variables/secrets. Keep `.env.example` in sync with `production` public identifiers so preview builds work off non-`main` branches. After editing a secret/variable, manually run **Deploy T3 Connect relay** (with `force` unchecked).
-
-Labeling a same-repo PR `relay:preview` deploys stage `pr-<number>` (cleaned up on unlabel/close).
-
-### Managed tunnel cleanup rollout
-
-`RELAY_TUNNEL_CLEANUP_MODE` and `RELAY_LEGACY_TUNNEL_CLEANUP_MODE` accept `off` (default), `dry-run`, or `enabled` and take effect on the next relay deploy (without `force`). Monitor `relay.managed_endpoint_reaper.sweep` spans in Axiom. To stop cleanup during an incident, set the mode to `off` and redeploy the relay.
-
-## Mobile releases
-
-- **iOS TestFlight / App Store:** Merges to `main` publish compatible OTAs and build TestFlight prereleases (`testflight` profile at `3.0.0`). To cut an App Store build, dispatch **Mobile EAS Production** (`mode=build`, `profile=production`, `platform=ios`, explicit version). Before shipping `3.0.0` to the App Store, advance `build.testflight.env.T3CODE_MOBILE_VERSION` in `apps/mobile/eas.json` to the next unreleased major.
-- **Android APK mirror:** `.github/workflows/mobile-android-apk.yml` polls Google Play Alpha hourly and mirrors new Play-signed universal APKs to `android-beta-<build-number>` prereleases (`GOOGLE_PLAY_SERVICE_ACCOUNT_JSON`). Nightlies attach the latest internal-testing APK when available.
+To pull a bad nightly: delete its release and tag, then run `gh release delete-asset update-feed nightly.json`. Installs fall back to GitHub's release list until the next scheduled run rewrites the pointer.
 
 ## Windows payload topology and update validation
 
 Windows packages the bundled server and its unpacked native modules in `resources/server.asar` (+ `server.asar.unpacked`) and embeds the matching-architecture Linux CLI archive as `resources/wsl-runtime.tar.gz` + SHA-256 sidecar (passed via `--wsl-runtime`). Avoid whole-package smart unpacking (keeps unpacked file counts and NSIS differential blockmaps bounded). `scripts/build-desktop-artifact.ts` enforces all structural, native-load, and WSL archive checks at build time.
 
-## One-time credentials setup
+## One-time setup
 
-### npm OIDC trusted publishing
-
-Configure `t3` on npm with GitHub Actions Trusted Publishing for `.github/workflows/release.yml` (the workflow publishes only the `t3` launcher tarball via `npm publish --provenance`). Set the publisher's environment to `production`, which `publish_cli` declares.
+The repository must be public: installs download release files without credentials, and the packaging job checks the source out without a token.
 
 ### Apple signing and notarization (macOS)
 
-- **Secrets:** `CSC_LINK` (base64 `.p12`), `CSC_KEY_PASSWORD`, `APPLE_API_KEY` (raw `.p8`), `APPLE_API_KEY_ID`, `APPLE_API_ISSUER`, `MACOS_PROVISIONING_PROFILE` (base64 profile for `com.t3tools.t3code` with Associated Domains).
-- **Variables:** `APPLE_TEAM_ID`, optional `CLERK_PASSKEY_RP_DOMAINS`.
-- The packager only enables passkey entitlements (`keychain-access-groups`, `com.apple.developer.web-browser.public-key-credential`) present in the provisioning profile; regenerate and re-upload `MACOS_PROVISIONING_PROFILE` after Apple approves managed capabilities. Complete Clerk AASA setup per [Connect setup](./02_connect-setup.md#desktop-passkeys).
+Repository secrets:
 
-### Azure Trusted Signing (Windows)
+| Secret                                 | Value                                                              |
+| -------------------------------------- | ------------------------------------------------------------------ |
+| `CSC_LINK`                             | The Developer ID Application certificate and key, a base64 `.p12`. |
+| `CSC_KEY_PASSWORD`                     | The `.p12` export password.                                        |
+| `APPLE_API_KEY`                        | An App Store Connect API key, the raw `.p8` text.                  |
+| `APPLE_API_KEY_ID`, `APPLE_API_ISSUER` | That key's ID and issuer ID.                                       |
 
-Set secrets `AZURE_TENANT_ID`, `AZURE_CLIENT_ID`, `AZURE_CLIENT_SECRET`, `AZURE_TRUSTED_SIGNING_ENDPOINT`, `AZURE_TRUSTED_SIGNING_ACCOUNT_NAME`, `AZURE_TRUSTED_SIGNING_CERTIFICATE_PROFILE_NAME`, and `AZURE_TRUSTED_SIGNING_PUBLISHER_NAME` with an Entra service principal granted Trusted Signing permissions.
+```sh
+base64 -i DeveloperID.p12 | gh secret set CSC_LINK
+gh secret set CSC_KEY_PASSWORD
+gh secret set APPLE_API_KEY < AuthKey_XXXXXXXXXX.p8
+gh secret set APPLE_API_KEY_ID
+gh secret set APPLE_API_ISSUER
+```
 
-## Ongoing stable release checklist
+Put Apple's Developer ID G2 intermediate certificate in the `.p12` beside the certificate and key. The CLI signing step looks for a valid identity in a fresh keychain, and without the intermediate that depends on what the runner image has installed.
 
-1. Verify the latest nightly (desktop launch, `npm view t3@<version> version`, remote server update + DB migration smoke test).
-2. Dispatch **Release** on `main` with `channel=stable` (leave `version` blank unless overriding the nightly's base version).
-3. Confirm `Resolve release commit` matches the verified nightly, then verify `release` → `publish_cli` → `deploy_web` all succeed.
-4. Smoke-test the published artifacts.
+Bonfire signs without a provisioning profile, so in-app browser passkeys stay off. Setting `T3CODE_MACOS_PROVISIONING_PROFILE` for a build turns upstream's passkey signing back on, which also needs `T3CODE_APPLE_TEAM_ID` and a passkey domain ([Connect setup](./02_connect-setup.md#desktop-passkeys)).
+
+## Bonfire Connect relay
+
+Bonfire deploys no relay. These apply to one you run yourself from `infra/relay`.
+
+### Managed tunnel cleanup rollout
+
+`RELAY_TUNNEL_CLEANUP_MODE` and `RELAY_LEGACY_TUNNEL_CLEANUP_MODE` accept `off` (default), `dry-run`, or `enabled` and take effect on the next relay deploy. Monitor `relay.managed_endpoint_reaper.sweep` spans. To stop cleanup during an incident, set the mode to `off` and redeploy the relay.
+
+## Cutting a stable release
+
+1. Run the latest nightly: the desktop app launches, and a connected server updates to it.
+2. Dispatch **Release** on `main` with `channel=stable`, leaving `version` blank.
+3. Check that `Resolve release commit` names that nightly, then that the release is marked latest and a Stable install offers it.

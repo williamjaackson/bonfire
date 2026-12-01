@@ -47,9 +47,6 @@
         "prepare-server-compile-cache.cjs",
         "smoke-desktop-app.ts",
         "verify-windows-desktop-artifact.ts",
-        // Run only by upstream's workflows, which forklift.yaml drops from this fork.
-        "resolve-nightly-release.ts",
-        "smoke-cli-archive.ts",
       ],
       "ignoreDependencies": ["esbuild"],
       // The `t3` npm package's files: copied into the package, never imported.
