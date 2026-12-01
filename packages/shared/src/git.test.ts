@@ -7,6 +7,7 @@ import {
   formatGeneratedBranchName,
   buildTemporaryWorktreeBranchName,
   flattenTemporaryWorktreeBranchName,
+  LEGACY_WORKTREE_BRANCH_PREFIX,
   isBareGitConfig,
   isTemporaryWorktreeBranch,
   normalizeGitRemoteUrl,
@@ -359,6 +360,16 @@ describe("isTemporaryWorktreeBranch", () => {
     );
   });
 
+  it("matches temporary worktree refs made under upstream's prefix", () => {
+    expect(WORKTREE_BRANCH_PREFIX).toBe("bonfire");
+    expect(isTemporaryWorktreeBranch(`${LEGACY_WORKTREE_BRANCH_PREFIX}/deadbeef`)).toBe(true);
+    expect(isTemporaryWorktreeBranch(`${LEGACY_WORKTREE_BRANCH_PREFIX}-deadbeef`)).toBe(true);
+    expect(isTemporaryWorktreeBranch(`${LEGACY_WORKTREE_BRANCH_PREFIX}/add-search`)).toBe(false);
+    expect(flattenTemporaryWorktreeBranchName(`${LEGACY_WORKTREE_BRANCH_PREFIX}/deadbeef`)).toBe(
+      `${WORKTREE_BRANCH_PREFIX}-deadbeef`,
+    );
+  });
+
   it("matches legacy t3code temporary worktree refs", () => {
     expect(isTemporaryWorktreeBranch("t3code/deadbeef")).toBe(true);
     expect(isTemporaryWorktreeBranch("t3code-deadbeef")).toBe(true);
@@ -373,7 +384,7 @@ describe("isTemporaryWorktreeBranch", () => {
     expect(isTemporaryWorktreeBranch("t3code/f4ae4e0e-f971-4d48-c4f2-9cf0aa54ab12")).toBe(false);
   });
 
-  it("matches the flat fallback used when a plain t3 branch exists", () => {
+  it("matches the flat fallback used when a plain bonfire branch exists", () => {
     const flat = flattenTemporaryWorktreeBranchName(`${WORKTREE_BRANCH_PREFIX}/deadbeef`);
     expect(flat).toBe(`${WORKTREE_BRANCH_PREFIX}-deadbeef`);
     expect(isTemporaryWorktreeBranch(flat)).toBe(true);

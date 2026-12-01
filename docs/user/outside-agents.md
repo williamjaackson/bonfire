@@ -14,13 +14,13 @@ Open the command palette (`Cmd/Ctrl+K`) and run **Use Bonfire in another app (MC
 
 - **Claude Code**:
   ```sh
-  claude mcp add --transport http t3 https://<environment-address>/mcp
-  claude mcp login t3   # add --no-browser on headless hosts
+  claude mcp add --transport http bonfire https://<environment-address>/mcp
+  claude mcp login bonfire   # add --no-browser on headless hosts
   ```
 - **Codex**:
   ```sh
-  codex mcp add t3 --url https://<environment-address>/mcp
-  codex mcp login t3    # add --no-browser on headless hosts
+  codex mcp add bonfire --url https://<environment-address>/mcp
+  codex mcp login bonfire    # add --no-browser on headless hosts
   ```
 - **ChatGPT / other OAuth MCP clients**: Add a custom remote MCP server pointing to `https://<environment-address>/mcp` with **OAuth** authentication (no client ID or secret needed).
 

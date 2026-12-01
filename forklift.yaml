@@ -100,6 +100,44 @@ forbid:
     in: *branded
     replace: "bonfire@"
 
+  # The names the app gives a user's branches: the default static prefix, a
+  # temporary worktree branch, and a fork pull request's checkout. Upstream's
+  # names stay readable so branches made under them still work; they are spelled
+  # LEGACY_WORKTREE_BRANCH_PREFIX, `t3code` inside a regular expression, or
+  # "t\u0033code" in a test.
+  - pattern: 'succeed\("t3"\)'
+    in: packages/contracts/src/settings.ts
+    replace: 'succeed("bonfire")'
+  - pattern: '(?<![A-Z_])WORKTREE_BRANCH_PREFIX = "t3"'
+    in: packages/shared/src/git.ts
+    replace: 'WORKTREE_BRANCH_PREFIX = "bonfire"'
+  - pattern: "t3code([/-])pr-(?!body)"
+    in: apps/server/src/git/**
+    replace: "bonfire$1pr-"
+  # The branch names Settings shows as examples.
+  - pattern: '(?<![\w-])t3(?![\w-])'
+    in:
+      - apps/web/src/components/settings/BranchNamingSettings.tsx
+      - apps/web/src/components/settings/sidebarRowPreviewThreads.ts
+      - apps/mobile/src/features/settings/components/BranchNamingSettings*.tsx
+      - apps/mobile/src/features/settings/SettingsThreadRowsRouteScreen.tsx
+    replace: bonfire
+  # The name a setup example gives Bonfire's MCP server in an outside agent.
+  # Inside Bonfire the server is still t3-code.
+  - pattern: '(mcp (?:add|login)(?: --transport http)?) t3(?:code)?\b(?!-)'
+    in: *branded
+    replace: "$1 bonfire"
+  - pattern: '\bt3code\b'
+    in: apps/web/src/components/mcp/mcpApps.ts
+    replace: bonfire
+  # What a shell in the integrated terminal sees.
+  - pattern: '(TERM_PROGRAM(?: =|:) )"t3code"'
+    in: apps/server/src/terminal/**
+    replace: '$1"bonfire"'
+  - pattern: "<t3-home>"
+    in: docs/user/**
+    replace: "<bonfire-home>"
+
   # Translations build compounds upstream's English never has (T3-Thread, T3-tråd).
   - pattern: "T3-Connect"
     in: &catalogs "apps/*/src/i18n/translations/*.json"
@@ -107,11 +145,21 @@ forbid:
   - pattern: '\bT3\b(?![ -]Chat| Tools)'
     in: *catalogs
     replace: Bonfire
+  # The lowercase name: the command in a sentence the rules above do not reach
+  # ("Comando t3", "t3-Befehl"), a branch prefix, a search keyword. Left alone:
+  # t3.json, t3.chat, t3-code and "t3 chat".
+  - pattern: '(?<![.\w-])t3(?!\w|\.\w|[ -]chat|-code)'
+    in: *catalogs
+    replace: bonfire
+  - pattern: '(?<![.\w/-])t3code(?![\w/:-])'
+    in: *catalogs
+    replace: bonfire
 
   # No rewrite is right for these, so the agent decides and the merge waits
   # for review: a link to upstream's site or repository, or a command that
-  # runs upstream's npm package. The t3.json schema URL is upstream's to host.
-  - pattern: 't3\.codes(?!/schema/)|pingdotgg/t3code|npx t3\b'
+  # runs, installs or removes upstream's npm package. The t3.json schema URL is
+  # upstream's to host.
+  - pattern: 't3\.codes(?!/schema/)|pingdotgg/t3code|npx t3\b|npm (?:un)?install (?:-g|--global) t3\b'
     in:
       - apps/!(marketing)/src/**/!(*.test).{ts,tsx}
       - packages/*/src/**/!(*.test).{ts,tsx}
@@ -147,6 +195,14 @@ notes: |
   - The command is `bonfire`, the home directory is ~/.bonfire, the
     application ID is io.github.williamjaackson.bonfire, and link schemes are
     bonfire://, bonfire-dev:// and bonfire-preview://.
+  - Branches the app names start with bonfire: the default branch prefix
+    (bonfire/add-search), a temporary worktree branch (bonfire/1a2b3c4d) and a
+    fork pull request's checkout (bonfire/pr-12/fix). Code that recognizes such
+    a branch also accepts upstream's t3 and t3code, so older branches keep
+    working. Examples in Settings and the user docs use the bonfire names too,
+    including the name an outside agent gives the MCP server
+    (`claude mcp add ... bonfire`), and the integrated terminal sets
+    TERM_PROGRAM=bonfire.
   - Logos and icons are Bonfire's (the paths under `ours`).
 
   Kept on upstream's names on purpose, do not rename: the @t3tools/* packages,
