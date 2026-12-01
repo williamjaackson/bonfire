@@ -1,21 +1,23 @@
-import { DEFAULT_HOSTED_APP_URL } from "@t3tools/shared/connectAuth";
 import { afterEach, expect, it, vi } from "vite-plus/test";
 
-import appleAppSiteAssociation from "../web/public/.well-known/apple-app-site-association.json";
-import assetLinks from "../web/public/.well-known/assetlinks.json";
+const configured = vi.hoisted(() => ({ env: {} as Record<string, string> }));
 
 // Keep config parsing independent of local env files and build credentials.
 vi.mock("../../scripts/lib/public-config.ts", () => ({
-  loadRepoEnv: () => ({ APP_VARIANT: process.env.APP_VARIANT }),
+  loadRepoEnv: () => ({ ...configured.env, APP_VARIANT: process.env.APP_VARIANT }),
 }));
 
 afterEach(() => {
   vi.unstubAllEnvs();
+  configured.env = {};
 });
 
-async function loadConfig(variant: string | undefined) {
+async function loadConfig(variant: string | undefined, env: Record<string, string> = {}) {
   vi.resetModules();
   vi.stubEnv("APP_VARIANT", variant);
+  // app.config.ts copies its env into process.env; stubbing first lets afterEach undo that.
+  for (const [name, value] of Object.entries(env)) vi.stubEnv(name, value);
+  configured.env = env;
   return (await import("./app.config.ts")).default;
 }
 
@@ -26,22 +28,45 @@ it.each(["prod", ""])("rejects APP_VARIANT=%j before selecting production IDs", 
 });
 
 it.each([
-  [undefined, "com.t3tools.t3code"],
-  ["development", "com.t3tools.t3code.dev"],
-  ["preview", "com.t3tools.t3code.preview"],
-  ["production", "com.t3tools.t3code"],
-])("keeps the iOS and Android identifiers for APP_VARIANT=%j", async (value, identifier) => {
-  const config = await loadConfig(value);
-  expect(config.ios?.bundleIdentifier).toBe(identifier);
-  expect(config.android?.package).toBe(identifier);
-  // Copied thread links open this app only while app.t3.codes lists it.
-  const host = new URL(DEFAULT_HOSTED_APP_URL).host;
-  expect(config.ios?.associatedDomains).toContain(`applinks:${host}`);
-  expect(appleAppSiteAssociation.applinks.details[0]?.appIDs).toContain(
-    `${config.ios?.appleTeamId}.${identifier}`,
-  );
-  expect(config.android?.intentFilters?.[0]?.data).toEqual([
-    { scheme: "https", host, pathPrefix: "/threads/" },
+  [undefined, "io.github.williamjaackson.bonfire", "bonfire"],
+  ["development", "io.github.williamjaackson.bonfire.dev", "bonfire-dev"],
+  ["preview", "io.github.williamjaackson.bonfire.preview", "bonfire-preview"],
+  ["production", "io.github.williamjaackson.bonfire", "bonfire"],
+])(
+  "keeps the iOS and Android identifiers for APP_VARIANT=%j",
+  async (value, identifier, scheme) => {
+    const config = await loadConfig(value);
+    expect(config.ios?.bundleIdentifier).toBe(identifier);
+    expect(config.android?.package).toBe(identifier);
+    expect(config.scheme).toBe(scheme);
+    // Bonfire has no hosted app, Clerk instance, Apple team or Expo project of its own, so an
+    // unconfigured build claims no domain and names no account.
+    expect(config.ios?.associatedDomains).toEqual([]);
+    expect(config.android?.intentFilters).toEqual([]);
+    expect(config.ios?.appleTeamId).toBeUndefined();
+    expect(config.owner).toBeUndefined();
+    expect(config.updates?.url).toBeUndefined();
+  },
+);
+
+it("claims domains and names accounts only from configuration", async () => {
+  const config = await loadConfig("production", {
+    T3CODE_APPLE_TEAM_ID: "ABCDE12345",
+    T3CODE_CLERK_PASSKEY_RP_DOMAINS: "clerk.example.com",
+    T3CODE_EAS_PROJECT_ID: "11111111-2222-4333-8444-555555555555",
+    T3CODE_EXPO_OWNER: "example-owner",
+    T3CODE_HOSTED_APP_URL: "https://app.example.com",
+  });
+  expect(config.ios?.associatedDomains).toEqual([
+    "applinks:clerk.example.com",
+    "webcredentials:clerk.example.com",
+    "applinks:app.example.com",
   ]);
-  expect(assetLinks.map((link) => link.target.package_name)).toContain(identifier);
+  expect(config.android?.intentFilters?.[0]?.data).toEqual([
+    { scheme: "https", host: "app.example.com", pathPrefix: "/threads/" },
+  ]);
+  expect(config.ios?.appleTeamId).toBe("ABCDE12345");
+  expect(config.owner).toBe("example-owner");
+  expect(config.updates?.url).toBe("https://u.expo.dev/11111111-2222-4333-8444-555555555555");
+  expect(config.extra?.eas.projectId).toBe("11111111-2222-4333-8444-555555555555");
 });

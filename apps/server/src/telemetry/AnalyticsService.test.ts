@@ -512,6 +512,59 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("AnalyticsService
       assert.deepEqual(capturedPaths, []);
     }),
   );
+
+  it.effect("queues and sends nothing until both an ingest key and host are configured", () =>
+    Effect.gen(function* () {
+      const requests: Array<string> = [];
+      const client = HttpClient.make((request) => {
+        requests.push(request.url);
+        return respondWithStatus(204)(request);
+      });
+      const queuedWith = (ingest: Readonly<Record<string, string>>) =>
+        Effect.gen(function* () {
+          const analytics = yield* AnalyticsService.AnalyticsService;
+          const queued = yield* analytics.record("test.unconfigured");
+          yield* analytics.flush;
+          return queued;
+        }).pipe(
+          Effect.provide(
+            AnalyticsService.layer.pipe(
+              Layer.provideMerge(
+                ServerConfig.ServerConfig.layerTest(process.cwd(), {
+                  prefix: "t3-telemetry-unconfigured-",
+                }),
+              ),
+              Layer.provide(
+                ConfigProvider.layer(
+                  ConfigProvider.fromUnknown({ T3CODE_TELEMETRY_ENABLED: true, ...ingest }),
+                ),
+              ),
+              Layer.provide(
+                Layer.mergeAll(
+                  Layer.succeed(HostProcess.Platform, "linux"),
+                  Layer.succeed(HostProcess.Architecture, "x64"),
+                  Layer.succeed(HttpClient.HttpClient, client),
+                  ManagedPolicy.layerTest(),
+                ),
+              ),
+            ),
+          ),
+          Effect.provideService(HostProcess.Environment, {}),
+        );
+
+      assert.isFalse(yield* queuedWith({}));
+      assert.isFalse(yield* queuedWith({ T3CODE_TELEMETRY_KEY: "phc_test_key" }));
+      assert.isFalse(yield* queuedWith({ T3CODE_TELEMETRY_HOST: "http://localhost" }));
+      assert.deepEqual(requests, []);
+      assert.isTrue(
+        yield* queuedWith({
+          T3CODE_TELEMETRY_KEY: "phc_test_key",
+          T3CODE_TELEMETRY_HOST: "http://localhost",
+        }),
+      );
+      assert.deepEqual(requests, ["http://localhost/batch/"]);
+    }),
+  );
 });
 
 it("reports a WSL distro by its family, never by a name its user chose", () => {

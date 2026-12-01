@@ -8,8 +8,111 @@ upstream: pingdotgg/t3code
 drop:
   - .github/workflows/**
 
+# Bonfire's own artwork and front page. Upstream's changes to these are never
+# taken. A file upstream adds under one of these paths still arrives.
+ours:
+  - README.md
+  - assets/**
+  - apps/web/public/*.{png,ico}
+  - apps/web/public/.well-known/**
+  - apps/mobile/assets/android-*.png
+  - apps/mobile/assets/widget/T3Mark.svg
+  - apps/mobile/modules/t3-agent-notifications/android/src/main/res/drawable/agent_activity_mark.xml
+  # Generated from apps/server/src/triage/triagePrompt.ts, which the rules below rename.
+  - .github/triage/PLAYBOOK.md
+
 regenerate:
   pnpm-lock.yaml: pnpm install --lockfile-only
+  # Catalog keys are hashes of the English text, which the rename rules below change.
+  "apps/*/src/i18n/translations/*.json": node scripts/i18n-rekey.ts
+
+# Upstream's names, wherever a user, a model or a build artifact would show
+# them. A rule with `replace` rewrites new upstream lines by itself. Each rule
+# lists the paths it covers; everything else (contributor docs, upstream's
+# marketing site and relay infra, dependency patches) keeps upstream's text.
+forbid:
+  - pattern: "T3 Connect"
+    in: &branded
+      - apps/!(marketing)/**
+      - packages/**
+      - docs/user/**
+      - scripts/**
+      - evals/**
+      - native/**
+      - skills/**
+      - oxlint-plugin-t3code/**
+    replace: Bonfire Connect
+  # "the T3 Code source code" is the attribution TRADEMARK.md asks forks to carry.
+  - pattern: "T3 Code(?! source code)"
+    in: *branded
+    replace: Bonfire
+  # File names (T3-Code-1.2.3-arm64.dmg), URLs, and German compounds (T3-Code-Server).
+  - pattern: 'T3(-|%20|\+)Code'
+    in: *branded
+    replace: Bonfire
+  # The shorthand ("a T3 thread", "T3's tools"). Left alone: T3 Chat (a separate
+  # product), T3 Tools (upstream's company), and a capital after the hyphen,
+  # which is a wire name such as the T3-Mode-Limit header. A test that needs
+  # the literal text writes it "T\u0033".
+  - pattern: '\bT3\b(?! Code| Connect| Chat| Tools|-Code|-Connect|-code|-[A-Z]|\.CODES)'
+    in: *branded
+    replace: Bonfire
+
+  # What the app is called on a machine: its application ID, link schemes,
+  # home directory and command.
+  - pattern: 'com\.t3tools\.t3code'
+    in: *branded
+    replace: io.github.williamjaackson.bonfire
+  - pattern: "t3code(-dev|-preview)?://"
+    in: *branded
+    replace: "bonfire$1://"
+  # The home directory, in contributor docs too: they say where the
+  # developer's live data is. A project's own `.t3/` directory keeps its name,
+  # and the evals keep the home they simulate.
+  - pattern: '~/\.t3(?![\w-])'
+    in:
+      - apps/!(marketing)/**
+      - packages/**
+      - docs/**
+      - scripts/**
+      - native/**
+      - skills/**
+      - AGENTS.md
+      - .agents/**
+    replace: "~/.bonfire"
+  - pattern: '`t3(?=[ `\\])'
+    in: *branded
+    replace: "`bonfire"
+  # Outside backticks, only before a subcommand: "t3" is also a branch prefix
+  # and an MCP server name. `npx t3` is upstream's npm package, never Bonfire.
+  - pattern: '(?<![\w./@-]|npx )t3 (?=(app|auth|browser|command|connect|doctor|environment|feedback|install|pair|policy|serve|service|status|theme|thread|trace|triage|uninstall|up|update|workflow)\b)'
+    in: *branded
+    replace: "bonfire "
+  # The version label ("installed · t3@1.2.3"), but not a package for npx to fetch.
+  - pattern: '(?<![\w./-]|npx |dlx |bunx )t3@'
+    in: *branded
+    replace: "bonfire@"
+
+  # Translations build compounds upstream's English never has (T3-Thread, T3-tråd).
+  - pattern: "T3-Connect"
+    in: &catalogs "apps/*/src/i18n/translations/*.json"
+    replace: Bonfire-Connect
+  - pattern: '\bT3\b(?![ -]Chat| Tools)'
+    in: *catalogs
+    replace: Bonfire
+
+  # No rewrite is right for these, so the agent decides and the merge waits
+  # for review: a link to upstream's site or repository, or a command that
+  # runs upstream's npm package. The t3.json schema URL is upstream's to host.
+  - pattern: 't3\.codes(?!/schema/)|pingdotgg/t3code|npx t3\b'
+    in:
+      - apps/!(marketing)/src/**/!(*.test).{ts,tsx}
+      - packages/*/src/**/!(*.test).{ts,tsx}
+      - docs/user/**
+    message: >-
+      Bonfire has no website, hosted app, npm package or store listing. Point
+      this at https://github.com/williamjaackson/bonfire, use the `bonfire`
+      command, or remove it.
 
 # A merge lands only if it installs and typechecks.
 verify:
@@ -20,3 +123,33 @@ verify:
 # Resolves conflicts the rules above cannot. Merges it touches always go
 # through a pull request.
 agent: claude
+
+notes: |
+  Bonfire is an unofficial, independent fork of T3 Code. It must never present
+  itself as T3 Code, use upstream's services, or collide with a T3 Code install
+  on the same machine.
+
+  Renamed on purpose, keep these when upstream touches the same lines:
+  - The product is "Bonfire" and its cloud feature "Bonfire Connect" in every
+    string a user or a model sees, and in artifact file names.
+  - The command is `bonfire`, the home directory is ~/.bonfire, the
+    application ID is io.github.williamjaackson.bonfire, and link schemes are
+    bonfire://, bonfire-dev:// and bonfire-preview://.
+  - Logos and icons are Bonfire's (the paths under `ours`).
+
+  Kept on upstream's names on purpose, do not rename: the @t3tools/* packages,
+  T3CODE_* environment variables, t3.json and a project's .t3/ directory, the
+  MCP server name t3-code and its t3_* tools, T3-* HTTP headers, code
+  identifiers and file names, and "T3 Chat" and "T3 Tools" where they name
+  upstream's other product and company.
+
+  Bonfire has no hosted services. Telemetry, the relay, sign-in, the hosted
+  web app, npm releases and update feeds are unset by default and must stay
+  that way: never restore a default that points at t3.codes, upstream's
+  PostHog key, upstream's Clerk keys, the npm package `t3`, or the repository
+  pingdotgg/t3code. Links for users go to
+  https://github.com/williamjaackson/bonfire or are removed.
+
+  Bonfire must keep saying it is unofficial. Keep the attribution in README.md,
+  in docs/user/faq.md, and in Settings → About on web and mobile, where the
+  notice takes upstream's name from UPSTREAM_APP_NAME.

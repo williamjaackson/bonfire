@@ -36,10 +36,14 @@ import { createModelSelection, pickModelSelection } from "@t3tools/shared/model"
 import { resolvePastedPath } from "@t3tools/shared/path";
 import * as Equal from "effect/Equal";
 import * as Schema from "effect/Schema";
-import { APP_VERSION, HOSTED_APP_CHANNEL, HOSTED_APP_CHANNEL_LABEL } from "../../branding";
+import {
+  APP_VERSION,
+  HOSTED_APP_CHANNEL,
+  HOSTED_APP_CHANNEL_LABEL,
+  UPSTREAM_APP_NAME,
+} from "../../branding";
 import { AboutVersionTitle } from "./AboutVersionTitle";
 import { CliCommandSettingsRow } from "./CliCommandSettingsRow";
-import { MobileAppSettingsRow } from "./MobileAppSettingsRow";
 import {
   canCheckForUpdate,
   getDesktopUpdateActionError,
@@ -2567,7 +2571,12 @@ export function AboutSettingsPanel() {
             />
           </>
         )}
-        <MobileAppSettingsRow />
+        <p className="px-3 py-3 text-xs leading-normal text-pretty text-muted-foreground sm:px-4">
+          {gt(
+            "Bonfire is an unofficial fork based on the {upstream} source code. It is not affiliated with or endorsed by T3 Tools, Inc.",
+            { upstream: UPSTREAM_APP_NAME },
+          )}
+        </p>
         {primaryEnvironmentId === null ? null : (
           <SettingsRow
             {...setting("welcome-page")}
@@ -2587,7 +2596,7 @@ export function AboutSettingsPanel() {
           description={
             telemetryOff === undefined
               ? gt(
-                  "How we handle your data, including the pseudonymous product usage data T3 Code collects.",
+                  "How we handle your data, including the pseudonymous product usage data Bonfire collects.",
                 )
               : gt("How we handle your data. {telemetryOff}", { telemetryOff })
           }
@@ -2603,7 +2612,7 @@ export function AboutSettingsPanel() {
         />
         <SettingsRow
           {...setting("open-source-licenses")}
-          description={gt("Notices for dependencies, assets, and optional tools used by T3 Code.")}
+          description={gt("Notices for dependencies, assets, and optional tools used by Bonfire.")}
           control={
             <Button
               render={<Link to="/settings/open-source-licenses" />}

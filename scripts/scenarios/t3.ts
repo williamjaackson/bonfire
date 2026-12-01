@@ -1,4 +1,4 @@
-// `test` for web scenarios: e2e's web test plus `t3`, which seeds state and opens the signed-in
+// `test` for web scenarios: e2e's web test plus `bonfire`, which seeds state and opens the signed-in
 // app. `t3-mobile.ts` is the same for the iOS app.
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
@@ -59,7 +59,7 @@ export interface T3Thread {
   readonly threadId: string;
 }
 
-export interface T3 extends T3State {
+export interface Bonfire extends T3State {
   /** Registers a project created through the UI for deletion during fixture teardown. */
   readonly trackProject: (id: string) => void;
   /**
@@ -328,7 +328,7 @@ export const rpcClient = Effect.fn("scenario.rpcClient")(function* (home: string
   return yield* RpcClient.make(WsRpcGroup).pipe(Effect.provideContext(protocol));
 });
 
-export const test = base.extend<{ t3: T3 }>({
+export const test = base.extend<{ t3: Bonfire }>({
   t3: async ({ app, browser }, use) => {
     const { state, cleanup, trackProject } = makeState(T3_HOME);
     await use({

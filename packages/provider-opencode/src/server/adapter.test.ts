@@ -967,7 +967,7 @@ describe("OpenCodeAdapterV2", () => {
     }).pipe(Effect.provide(Layer.merge(IdAllocator.layer, McpProviderSessions.layer))),
   );
 
-  it.effect("adds the user's MCP servers only to an OpenCode server T3 started", () =>
+  it.effect("adds the user's MCP servers only to an OpenCode server Bonfire started", () =>
     Effect.gen(function* () {
       const register = Effect.fn("register")(function* (suffix: string, owned: boolean) {
         const added: string[] = [];
@@ -4505,7 +4505,7 @@ describe("OpenCodeAdapterV2", () => {
           },
         });
         assert.isTrue(Exit.isFailure(yield* Effect.exit(steer)));
-        // T3 retries a failed steer; this retry's request is refused outright.
+        // Bonfire retries a failed steer; this retry's request is refused outright.
         assert.isTrue(Exit.isFailure(yield* Effect.exit(steer)));
         // A real status read answers before OpenCode saves the steer's message.
         yield* Effect.yieldNow;

@@ -11,6 +11,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { AppText as Text } from "../../components/ui/AppText";
 import { SymbolView } from "../../components/ui/AppSymbol";
 import { useDeadlinePassed } from "../../lib/clock";
+import { UPSTREAM_APP_NAME } from "../../lib/mobileBranding";
 import {
   type AppUpdateCheckState,
   isAppUpdateCheckAvailable,
@@ -128,7 +129,13 @@ function AppSettingsSection() {
   );
 
   return (
-    <SettingsSection title={gt("App", { $context: "settings section about this mobile app" })}>
+    <SettingsSection
+      title={gt("App", { $context: "settings section about this mobile app" })}
+      footer={gt(
+        "Bonfire is an unofficial fork based on the {upstream} source code. It is not affiliated with or endorsed by T3 Tools, Inc.",
+        { upstream: UPSTREAM_APP_NAME },
+      )}
+    >
       <SettingsRow
         icon="internaldrive"
         label={gt("Client Storage")}
@@ -140,7 +147,6 @@ function AppSettingsSection() {
         label={gt("Open source licenses")}
         target="SettingsOpenSourceLicenses"
       />
-      <SettingsRow icon="doc.text" label={gt("Legal")} fullScreenTarget="SettingsLegal" />
       {updateCheckAvailable ? (
         <Pressable
           accessibilityLabel={gt("Version {version}", { version: versionLabel })}

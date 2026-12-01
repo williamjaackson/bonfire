@@ -7,7 +7,9 @@ const CONNECT_LOOPBACK_CALLBACK_PATH = "/callback";
 
 const CONNECT_AUTHORIZE_PATH = "/connect";
 
-export const DEFAULT_HOSTED_APP_URL = "https://app.t3.codes";
+// Bonfire hosts no web app. `.invalid` never resolves (RFC 6761), so links built on this default
+// reach nobody; a build or server names a real one with VITE_HOSTED_APP_URL or T3CODE_HOSTED_APP_URL.
+export const DEFAULT_HOSTED_APP_URL = "https://app.bonfire.invalid";
 
 export const CONNECT_OAUTH_SCOPES = ["openid", "profile", "email", "offline_access"] as const;
 

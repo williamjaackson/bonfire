@@ -115,11 +115,12 @@ export const hostedAppUrlConfig = makePublicValueConfig(
   DEFAULT_HOSTED_APP_URL,
 ).pipe(Config.mapEffect(validateHostedAppUrl));
 
-const NIGHTLY_HOSTED_APP_URL = "https://nightly.app.t3.codes";
+// Bonfire hosts no web app on either track, so nightly has the same placeholder as stable.
+const NIGHTLY_HOSTED_APP_URL = DEFAULT_HOSTED_APP_URL;
 
 /**
- * Where agent sign-ins on the T3 Connect address are approved. A nightly build defaults to the
- * nightly hosted app, which ships the same approval page; app.t3.codes serves stable.
+ * Where agent sign-ins on the Bonfire Connect address are approved: T3CODE_HOSTED_APP_URL, or the
+ * build's default hosted app.
  */
 export const agentApprovalAppUrlConfig = makePublicValueConfig(
   "T3CODE_HOSTED_APP_URL",
