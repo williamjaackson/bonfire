@@ -36,6 +36,8 @@ const makeService = Effect.fnUntraced(function* (
   run: ProcessRunner.ProcessRunner["Service"]["run"],
   publicRegistry: HttpClient.HttpClient = noPublicRegistry,
   npmInstalled = true,
+  // Null leaves the package Bonfire ships with: none.
+  npmPackage: string | null = "bonfire",
 ) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
@@ -43,7 +45,7 @@ const makeService = Effect.fnUntraced(function* (
   for (const name of ["npm", "npm.cmd"]) {
     yield* fs.writeFileString(path.join(npmBin, name), "", { mode: 0o755 });
   }
-  return yield* NpmRelease.make().pipe(
+  return yield* (npmPackage === null ? NpmRelease.make() : NpmRelease.make(npmPackage)).pipe(
     Effect.provideService(ProcessRunner.ProcessRunner, { run }),
     Effect.provideService(HttpClient.HttpClient, publicRegistry),
     Effect.provideService(HostProcess.Environment, {
@@ -81,7 +83,7 @@ it.effect.each([
     expect(calls).toHaveLength(1);
     expect(calls[0]).toMatchObject({
       command: expect.stringMatching(/[/\\]npm(?:\.cmd)?$/i),
-      args: ["view", "--global", "--json", `t3@${fixture.spec}`, "version", "t3code"],
+      args: ["view", "--global", "--json", `bonfire@${fixture.spec}`, "version", "t3code"],
       maxOutputBytes: 256 * 1024,
     });
     yield* TestClock.adjust("1 minute");
@@ -153,9 +155,9 @@ it.effect("falls back to public npm only when npm is not installed", () =>
     yield* TestClock.adjust("15 seconds");
     expect(Result.isFailure(yield* Fiber.join(stalled))).toBe(true);
     expect(urls).toEqual([
-      "https://registry.npmjs.org/t3/nightly",
-      "https://registry.npmjs.org/t3/9.9.9",
-      "https://registry.npmjs.org/t3/latest",
+      "https://registry.npmjs.org/bonfire/nightly",
+      "https://registry.npmjs.org/bonfire/9.9.9",
+      "https://registry.npmjs.org/bonfire/latest",
     ]);
   }),
 );
@@ -194,5 +196,23 @@ it.effect.each(["--registry=https://example.com", "../other", "other-package@lat
     Effect.gen(function* () {
       const service = yield* makeService(() => Effect.die("invalid specs must not spawn npm"));
       expect(Result.isFailure(yield* service.get({ spec }).pipe(Effect.result))).toBe(true);
+    }),
+);
+
+it.effect.each([true, false])(
+  "asks no registry while Bonfire names no npm package (npm installed: %s)",
+  (npmInstalled) =>
+    Effect.gen(function* () {
+      const service = yield* makeService(
+        () => Effect.die("an unnamed package must not spawn npm"),
+        noPublicRegistry,
+        npmInstalled,
+        null,
+      );
+      expect(yield* service.get({ spec: "latest" })).toBeNull();
+      expect(yield* service.get({ spec: version })).toBeNull();
+      expect(Result.isFailure(yield* service.get({ spec: "../other" }).pipe(Effect.result))).toBe(
+        true,
+      );
     }),
 );

@@ -1,4 +1,5 @@
-const DEFAULT_MARKETING_SITE_URL = "https://t3.codes";
+// Bonfire has no site of its own; `.invalid` never resolves. EXPO_PUBLIC_MARKETING_SITE_URL names one.
+const DEFAULT_MARKETING_SITE_URL = "https://bonfire.invalid";
 
 function resolveMarketingSiteUrl(override: string | undefined): URL {
   try {

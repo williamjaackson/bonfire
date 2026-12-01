@@ -1,4 +1,4 @@
-# T3 Code Mobile
+# Bonfire Mobile
 
 > [!NOTE]
 > To install the released app from the App Store or Google Play, see [Mobile app](../../docs/user/install.md#mobile-app). This guide covers building it from source.
@@ -10,13 +10,13 @@
 
 This app has three variants:
 
-- `development`: Expo dev client, installable side-by-side as `T3 Code Dev`
-- `preview`: persistent internal preview build, installable side-by-side as `T3 Code Preview`
-- `production`: store/release build as `T3 Code`
+- `development`: Expo dev client, installable side-by-side as `Bonfire Dev`
+- `preview`: persistent internal preview build, installable side-by-side as `Bonfire Preview`
+- `production`: store/release build as `Bonfire`
 
 Run commands from `apps/mobile`.
 
-T3 Connect is optional and disabled in a fresh clone. Public configuration belongs in the
+Bonfire Connect is optional and disabled in a fresh clone. Public configuration belongs in the
 repository-root `.env` or `.env.local`, not an `apps/mobile/.env` file. See
 [`../../.env.example`](../../.env.example).
 
@@ -89,7 +89,7 @@ entitlement, and native Sign in with Apple entitlement; builds without this opt-
 
 ```bash
 T3CODE_IOS_PERSONAL_TEAM=1 \
-T3CODE_IOS_PERSONAL_TEAM_BUNDLE_ID=com.example.t3code.dev \
+T3CODE_IOS_PERSONAL_TEAM_BUNDLE_ID=com.example.bonfire.dev \
 vp run ios:dev
 ```
 
@@ -103,7 +103,7 @@ The Personal Team equivalent also needs a unique bundle identifier:
 
 ```bash
 T3CODE_IOS_PERSONAL_TEAM=1 \
-T3CODE_IOS_PERSONAL_TEAM_BUNDLE_ID=com.example.t3code \
+T3CODE_IOS_PERSONAL_TEAM_BUNDLE_ID=com.example.bonfire \
 vp run ios:release
 ```
 
@@ -137,6 +137,23 @@ The development variant uses `appVersion` to avoid recalculating the native fing
 For preview or production EAS environments, set `T3CODE_CLERK_PUBLISHABLE_KEY`,
 `T3CODE_CLERK_JWT_TEMPLATE`, and `T3CODE_RELAY_URL`
 as EAS environment variables. Expo config maps the canonical values into the mobile build.
+
+The app is `io.github.williamjaackson.bonfire` (`.dev` and `.preview` for the other variants) and
+opens `bonfire://`, `bonfire-dev://`, and `bonfire-preview://` links. A fresh clone names no Apple
+team or Expo project and claims no web domain, which is enough for simulator and emulator builds.
+Set these in the repository-root `.env.local`, and as EAS environment variables, before a device,
+EAS, or store build:
+
+- `T3CODE_APPLE_TEAM_ID`: the Apple Developer team that signs the app and its extensions.
+- `T3CODE_EAS_PROJECT_ID` and, for an organization account, `T3CODE_EXPO_OWNER`: the Expo project
+  for EAS Build and EAS Update. Without the project ID the app has no update URL.
+- `T3CODE_CLERK_PASSKEY_RP_DOMAINS`: comma-separated Clerk Frontend API hosts to declare as
+  associated domains for passkeys.
+- `T3CODE_HOSTED_APP_URL`: a hosted web app whose `/.well-known` files list this app, so copied
+  thread links open it.
+
+`eas submit` for iOS also needs the App Store Connect app ID as `submit.production.ios.ascAppId` in
+`eas.json`.
 
 Create a PR preview dev-client build manually:
 

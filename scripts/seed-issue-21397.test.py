@@ -47,7 +47,7 @@ class SeederTest(unittest.TestCase):
         self.addCleanup(temp.cleanup)
         self.tmp = pathlib.Path(temp.name)
         self.fake_home = self.tmp / 'user'
-        (self.fake_home / '.t3/userdata').mkdir(parents=True)
+        (self.fake_home / '.bonfire/userdata').mkdir(parents=True)
         self.source_home = self.tmp / 'worktree/.t3/userdata'
         self.source_home.mkdir(parents=True)
         self.source = self.source_home / 'statev2.sqlite'
@@ -130,15 +130,15 @@ class SeederTest(unittest.TestCase):
         dangling = self.tmp / 'dangling'
         dangling.symlink_to(self.tmp / 'missing')
         live_link = self.tmp / 'live-link'
-        live_link.symlink_to(self.fake_home / '.t3')
+        live_link.symlink_to(self.fake_home / '.bonfire')
         cases = {
             'existing directory': existing_dir,
             'existing file': existing_file,
             'symlink to directory': link_to_dir,
             'dangling symlink': dangling,
             'source home': self.source_home.parent,
-            'live home': self.fake_home / '.t3',
-            'inside live home': self.fake_home / '.t3/fixture',
+            'live home': self.fake_home / '.bonfire',
+            'inside live home': self.fake_home / '.bonfire/fixture',
             'through symlink into live home': live_link / 'fixture',
         }
         for name, home in cases.items():

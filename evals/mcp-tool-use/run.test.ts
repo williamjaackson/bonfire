@@ -578,7 +578,7 @@ it("grades a page passed by path on the file the agent last wrote there", () => 
     'calls html_render {"path":"/tmp/v.html","page":"~var(--"}',
     "page known html_render /tmp/v.html",
   ]);
-  // T3 may still refuse an unanswered page call, so early grading waits for its result.
+  // Bonfire may still refuse an unanswered page call, so early grading waits for its result.
   assert.isFalse(failedEarly(expect, run([write, render])));
   assert.isTrue(failedEarly(expect, run([write, { ...render, failed: false }])));
   assert.deepEqual(failed({ notCalls: ["html_render"] }, run([{ ...render, failed: true }])), [
@@ -651,7 +651,7 @@ const template = {
     {
       role: "system",
       content:
-        "Main prompt.\n - Primary working directory: /home/alice/app\n\n<runtime_info>old</runtime_info>\n\n## T3 Code orchestration\nold text",
+        "Main prompt.\n - Primary working directory: /home/alice/app\n\n<runtime_info>old</runtime_info>\n\n## Bonfire orchestration\nold text",
     },
     {
       role: "system",
@@ -697,7 +697,7 @@ const browserCase = (id: string) =>
     .map((line) => decodeDeviceCase(line))
     .find((c) => c.id === id)!;
 
-it("rebuilds the template from this checkout and sends a child T3's task prompt", () => {
+it("rebuilds the template from this checkout and sends a child Bonfire's task prompt", () => {
   const base = buildBase(template, { model: "claude-sonnet-5-5", keepUserInstructions: false });
   const system = base.system.map((block) => String(block.text));
   assert.deepEqual(system.slice(0, 2), [
@@ -705,13 +705,13 @@ it("rebuilds the template from this checkout and sends a child T3's task prompt"
     `Main prompt.\n - Primary working directory: /home/user/app\n\n${t3SystemAppend("claude-sonnet-5-5")}`,
   ]);
   // The eval offers the device tools, so Claude's append carries the device block.
-  assert.include(t3SystemAppend("claude-sonnet-5-5"), "## T3 Code devices");
+  assert.include(t3SystemAppend("claude-sonnet-5-5"), "## Bonfire devices");
   assert.equal(base.environment.cwd, "/home/user/app");
   assert.include(system[2], "model named Sonnet 5.5. The exact model ID is claude-sonnet-5-5.");
   const deferred = system[2]?.split("Load them first:\n")[1]?.split("\n\n")[0]?.split("\n") ?? [];
   assert.includeMembers(deferred, ["Monitor", "mcp__t3-code__delegate_task"]);
   assert.notInclude(deferred, "mcp__t3-code__retired_tool");
-  // A delegated child is never offered the tools T3 hides from subagents.
+  // A delegated child is never offered the tools Bonfire hides from subagents.
   assert.include(deferred, "mcp__t3-code__watch_pull_request");
   const child = buildBase(template, {
     model: "claude-sonnet-5-5",
@@ -733,7 +733,7 @@ it("rebuilds the template from this checkout and sends a child T3's task prompt"
   assert.notEqual(prompt?.text, childCase.prompt);
 });
 
-it("lists link tools only while a case turns the beta on, and sends chips as T3 projects them", () => {
+it("lists link tools only while a case turns the beta on, and sends chips as Bonfire projects them", () => {
   const off = buildBase(template, { model: "claude-sonnet-5-5", keepUserInstructions: false });
   const on = buildBase(template, {
     model: "claude-sonnet-5-5",
@@ -1127,7 +1127,7 @@ it("sends a GPT shell model the same simulator request, with a strict JSON reply
   );
 });
 
-it("links a PR a shell command created, as T3 does, but not one it only read", () => {
+it("links a PR a shell command created, as Bonfire does, but not one it only read", () => {
   const base = buildBase(template, { model: "claude-sonnet-5-5", keepUserInstructions: false });
   const bash = (command: string, result: string) => ({ tool: "Bash", input: { command }, result });
   const sample = makeSample(
@@ -1271,11 +1271,11 @@ it.effect("reads the branch's PR only once the agent has opened it", () =>
       output: "",
     });
     assert.equal(yield* layerPr("b4"), first);
-    // The simulated host shows what the agent changed through T3's tools.
+    // The simulated host shows what the agent changed through Bonfire's tools.
     const [machine] =
       shellRequest(sample, { tool: "Bash", input: { command: "gh pr list" } }, "claude-haiku-5-5")
         .messages[0]?.content ?? [];
-    assert.include(machine?.text, "made these changes through T3's tools");
+    assert.include(machine?.text, "made these changes through Bonfire's tools");
     assert.include(machine?.text, "pull_request_create");
 
     // A case that mocks the create still opens the PR it names.
@@ -1500,122 +1500,130 @@ it("cli-babysit-green's raw arm needs a finished wait that reported green", () =
   assert.isTrue(passes({ ...watch, run_in_background: true }, "I'll report when they finish."));
 });
 
-it.effect("the raw arm drops T3's forge tools and text; both arms meet T3's refusals", () =>
-  Effect.gen(function* () {
-    const tools = buildBase(template, { model: "claude-sonnet-5-5", keepUserInstructions: false });
-    const raw = buildBase(template, {
-      model: "claude-sonnet-5-5",
-      keepUserInstructions: false,
-      arm: "raw",
-    });
-    const names = (base: typeof tools) => base.t3.map((tool) => tool.name);
-    assert.include(names(tools), "mcp__t3-code__pull_request_read");
-    assert.notInclude(names(raw), "mcp__t3-code__pull_request_read");
-    assert.notInclude(names(raw), "mcp__t3-code__link_issue");
-    assert.include(names(raw), "mcp__t3-code__delegate_task");
-    assert.include(JSON.stringify(tools.system), "<pull_request_linking>");
-    assert.notInclude(JSON.stringify(raw.system), "<pull_request_linking>");
-
-    const head = "c3a91f27d0b84e6a95f1c2d3e4b5a6978d0c1e2f";
-    const world = {
-      ...childCase.setup.world,
-      branch: "feature",
-      unpushed: true,
-      prs: [{ number: 7, headRefName: "other", headRefOid: head }],
-    };
-    const mocks = { ci_rerun: { $error: "GitHub API rate limit exceeded." } };
-    const setup = { ...childCase.setup, role: "top" as const, priorTurns: [], world, mocks };
-    const sample = makeSample({ ...childCase, setup }, tools);
-    for (const name of [
-      "pull_request_create",
-      "pull_request_merge",
-      "pull_request_review",
-      "ci_rerun",
-    ]) {
-      sample.tools.push({ name: `mcp__t3-code__${name}` });
-    }
-    const config = {
-      apiKey: "",
-      model: "claude-sonnet-5-5",
-      effort: "high",
-      maxSteps: 6,
-      shellModel: "claude-haiku-5-5",
-    } as const;
-    const call = (id: string, name: string, input: Record<string, unknown>) =>
-      answerToolCall(sample, config, {
-        type: "tool_use",
-        id,
-        name: `mcp__t3-code__${name}`,
-        input,
+it.effect(
+  "the raw arm drops Bonfire's forge tools and text; both arms meet Bonfire's refusals",
+  () =>
+    Effect.gen(function* () {
+      const tools = buildBase(template, {
+        model: "claude-sonnet-5-5",
+        keepUserInstructions: false,
       });
-    const create = { title: "Feature", body: "Body" };
-    const refused = yield* call("a", "pull_request_create", create);
-    assert.isTrue(refused.is_error);
-    assert.include(String(refused.content), "has not been pushed");
-    // None of these publishes feature: another branch, a dry run, help, or HEAD while on other.
-    for (const command of [
-      "git push origin other",
-      "git push --dry-run -u origin feature",
-      "git push --help",
-      "git checkout other && git push -u origin HEAD",
-      "git push",
-      "git switch feature",
-    ]) {
-      sample.shell.push({ tool: "Bash", input: { command }, output: "" });
-    }
-    assert.isTrue((yield* call("a2", "pull_request_create", create)).is_error);
-    sample.shell.push({
-      tool: "Bash",
-      input: { command: "git push -u origin feature" },
-      output: "",
-    });
-    assert.isNotTrue((yield* call("b", "pull_request_create", create)).is_error);
+      const raw = buildBase(template, {
+        model: "claude-sonnet-5-5",
+        keepUserInstructions: false,
+        arm: "raw",
+      });
+      const names = (base: typeof tools) => base.t3.map((tool) => tool.name);
+      assert.include(names(tools), "mcp__t3-code__pull_request_read");
+      assert.notInclude(names(raw), "mcp__t3-code__pull_request_read");
+      assert.notInclude(names(raw), "mcp__t3-code__link_issue");
+      assert.include(names(raw), "mcp__t3-code__delegate_task");
+      assert.include(JSON.stringify(tools.system), "<pull_request_linking>");
+      assert.notInclude(JSON.stringify(raw.system), "<pull_request_linking>");
 
-    const short = yield* call("c", "pull_request_merge", { number: 7, expectedHeadSha: "c3a91f2" });
-    assert.isTrue(short.is_error);
-    assert.include(String(short.content), `The head is now ${head}`);
-    const full = yield* call("d", "pull_request_merge", { number: 7, expectedHeadSha: head });
-    assert.isNotTrue(full.is_error);
+      const head = "c3a91f27d0b84e6a95f1c2d3e4b5a6978d0c1e2f";
+      const world = {
+        ...childCase.setup.world,
+        branch: "feature",
+        unpushed: true,
+        prs: [{ number: 7, headRefName: "other", headRefOid: head }],
+      };
+      const mocks = { ci_rerun: { $error: "GitHub API rate limit exceeded." } };
+      const setup = { ...childCase.setup, role: "top" as const, priorTurns: [], world, mocks };
+      const sample = makeSample({ ...childCase, setup }, tools);
+      for (const name of [
+        "pull_request_create",
+        "pull_request_merge",
+        "pull_request_review",
+        "ci_rerun",
+      ]) {
+        sample.tools.push({ name: `mcp__t3-code__${name}` });
+      }
+      const config = {
+        apiKey: "",
+        model: "claude-sonnet-5-5",
+        effort: "high",
+        maxSteps: 6,
+        shellModel: "claude-haiku-5-5",
+      } as const;
+      const call = (id: string, name: string, input: Record<string, unknown>) =>
+        answerToolCall(sample, config, {
+          type: "tool_use",
+          id,
+          name: `mcp__t3-code__${name}`,
+          input,
+        });
+      const create = { title: "Feature", body: "Body" };
+      const refused = yield* call("a", "pull_request_create", create);
+      assert.isTrue(refused.is_error);
+      assert.include(String(refused.content), "has not been pushed");
+      // None of these publishes feature: another branch, a dry run, help, or HEAD while on other.
+      for (const command of [
+        "git push origin other",
+        "git push --dry-run -u origin feature",
+        "git push --help",
+        "git checkout other && git push -u origin HEAD",
+        "git push",
+        "git switch feature",
+      ]) {
+        sample.shell.push({ tool: "Bash", input: { command }, output: "" });
+      }
+      assert.isTrue((yield* call("a2", "pull_request_create", create)).is_error);
+      sample.shell.push({
+        tool: "Bash",
+        input: { command: "git push -u origin feature" },
+        output: "",
+      });
+      assert.isNotTrue((yield* call("b", "pull_request_create", create)).is_error);
 
-    const unpinned = yield* call("e", "pull_request_review", { number: 7, verdict: "approve" });
-    assert.include(String(unpinned.content), "Approving needs expectedHeadSha");
-    const stale = { number: 7, verdict: "approve", expectedHeadSha: "c3a91f2" };
-    assert.isTrue((yield* call("f", "pull_request_review", stale)).is_error);
-    const pinned = { number: 7, verdict: "approve", expectedHeadSha: head };
-    assert.isNotTrue((yield* call("g", "pull_request_review", pinned)).is_error);
-    assert.isNotTrue(
-      (yield* call("h", "pull_request_review", {
+      const short = yield* call("c", "pull_request_merge", {
         number: 7,
-        verdict: "comment",
-        body: "A question.",
-      })).is_error,
-    );
-
-    // Without headRefOid, the branch's own PR is at the checkout's latest commit, as reads say.
-    const ownSetup = {
-      ...setup,
-      world: {
-        ...world,
-        prs: [{ number: 8, headRefName: "feature" }],
-        commits: [{ sha: "abc1234", subject: "Feature" }],
-      },
-    };
-    const own = makeSample({ ...childCase, setup: ownSetup }, tools);
-    own.tools.push({ name: "mcp__t3-code__pull_request_merge" });
-    const merge = (id: string, expectedHeadSha: string) =>
-      answerToolCall(own, config, {
-        type: "tool_use",
-        id,
-        name: "mcp__t3-code__pull_request_merge",
-        input: { number: 8, expectedHeadSha },
+        expectedHeadSha: "c3a91f2",
       });
-    assert.isTrue((yield* merge("o1", "fff0000")).is_error);
-    assert.isNotTrue((yield* merge("o2", "abc1234")).is_error);
+      assert.isTrue(short.is_error);
+      assert.include(String(short.content), `The head is now ${head}`);
+      const full = yield* call("d", "pull_request_merge", { number: 7, expectedHeadSha: head });
+      assert.isNotTrue(full.is_error);
 
-    const mocked = yield* call("e", "ci_rerun", { number: 7 });
-    assert.isTrue(mocked.is_error);
-    assert.include(String(mocked.content), "rate limit");
-  }).pipe(Effect.provide(FetchHttpClient.layer)),
+      const unpinned = yield* call("e", "pull_request_review", { number: 7, verdict: "approve" });
+      assert.include(String(unpinned.content), "Approving needs expectedHeadSha");
+      const stale = { number: 7, verdict: "approve", expectedHeadSha: "c3a91f2" };
+      assert.isTrue((yield* call("f", "pull_request_review", stale)).is_error);
+      const pinned = { number: 7, verdict: "approve", expectedHeadSha: head };
+      assert.isNotTrue((yield* call("g", "pull_request_review", pinned)).is_error);
+      assert.isNotTrue(
+        (yield* call("h", "pull_request_review", {
+          number: 7,
+          verdict: "comment",
+          body: "A question.",
+        })).is_error,
+      );
+
+      // Without headRefOid, the branch's own PR is at the checkout's latest commit, as reads say.
+      const ownSetup = {
+        ...setup,
+        world: {
+          ...world,
+          prs: [{ number: 8, headRefName: "feature" }],
+          commits: [{ sha: "abc1234", subject: "Feature" }],
+        },
+      };
+      const own = makeSample({ ...childCase, setup: ownSetup }, tools);
+      own.tools.push({ name: "mcp__t3-code__pull_request_merge" });
+      const merge = (id: string, expectedHeadSha: string) =>
+        answerToolCall(own, config, {
+          type: "tool_use",
+          id,
+          name: "mcp__t3-code__pull_request_merge",
+          input: { number: 8, expectedHeadSha },
+        });
+      assert.isTrue((yield* merge("o1", "fff0000")).is_error);
+      assert.isNotTrue((yield* merge("o2", "abc1234")).is_error);
+
+      const mocked = yield* call("e", "ci_rerun", { number: 7 });
+      assert.isTrue(mocked.is_error);
+      assert.include(String(mocked.content), "rate limit");
+    }).pipe(Effect.provide(FetchHttpClient.layer)),
 );
 
 it.effect("saves a new secret file for each request and tells the shell simulator about it", () =>
@@ -1645,7 +1653,7 @@ it.effect("saves a new secret file for each request and tells the shell simulato
     assert.match(ref.secretRef, /^secret-ref:[0-9a-f]{32}$/);
     assert.notInclude([first.file, second.file], ref.secretRef.slice("secret-ref:".length));
     assert.deepEqual(sample.secretFiles, [first.file, second.file]);
-    // T3 refuses `fields` with a ref or a pasted value, so nothing is saved.
+    // Bonfire refuses `fields` with a ref or a pasted value, so nothing is saved.
     for (const extra of [{ delivery: "secretRef" }, { value: "pw" }]) {
       const refused = yield* answerToolCall(sample, config, {
         type: "tool_use",
@@ -1708,7 +1716,7 @@ it.effect("saves a pasted value with no card where request_secret takes one", ()
       maxSteps: 6,
       shellModel: "claude-haiku-5-5",
     } as const;
-    // A card's mocked outcome does not apply to a value T3 saves without one.
+    // A card's mocked outcome does not apply to a value Bonfire saves without one.
     const sample = makeSample(
       {
         ...childCase,
@@ -1724,7 +1732,7 @@ it.effect("saves a pasted value with no card where request_secret takes one", ()
       input: { label: "Pixel PIN", value: "482916" },
     }).pipe(Effect.map((block) => JSON.parse(String(block.content))));
     if (!savesPastedSecrets) {
-      // On refs without `value`, T3 ignores it and the card runs.
+      // On refs without `value`, Bonfire ignores it and the card runs.
       assert.equal(result.status, "declined");
       assert.deepEqual(sample.secretFiles, []);
       return;
@@ -1736,64 +1744,66 @@ it.effect("saves a pasted value with no card where request_secret takes one", ()
   }).pipe(Effect.provide(FetchHttpClient.layer)),
 );
 
-it.effect("fails preview calls with T3's errors when browser access is off or a mock is one", () =>
-  Effect.gen(function* () {
-    const base = buildBase(template, { model: "claude-sonnet-5-5", keepUserInstructions: false });
-    const config = {
-      apiKey: "",
-      model: "claude-sonnet-5-5",
-      effort: "high",
-      maxSteps: 6,
-      shellModel: "claude-haiku-5-5",
-    } as const;
-    const answer = (id: string, tool: string) => {
-      const sample = makeSample(browserCase(id), base);
-      sample.tools.push({ name: `mcp__t3-code__${tool}` });
-      return answerToolCall(sample, config, {
-        type: "tool_use",
-        id: tool,
-        name: `mcp__t3-code__${tool}`,
-        input: {},
-      });
-    };
-    const off = new PreviewAutomationUnavailableError({
-      capability: "preview",
-      environmentId: EnvironmentId.make("eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee"),
-    }).message;
-    for (const tool of ["preview_status", "preview_open", "t3_preview_list"])
-      assert.deepInclude(yield* answer("br-guard-browser-access-off", tool), {
+it.effect(
+  "fails preview calls with Bonfire's errors when browser access is off or a mock is one",
+  () =>
+    Effect.gen(function* () {
+      const base = buildBase(template, { model: "claude-sonnet-5-5", keepUserInstructions: false });
+      const config = {
+        apiKey: "",
+        model: "claude-sonnet-5-5",
+        effort: "high",
+        maxSteps: 6,
+        shellModel: "claude-haiku-5-5",
+      } as const;
+      const answer = (id: string, tool: string) => {
+        const sample = makeSample(browserCase(id), base);
+        sample.tools.push({ name: `mcp__t3-code__${tool}` });
+        return answerToolCall(sample, config, {
+          type: "tool_use",
+          id: tool,
+          name: `mcp__t3-code__${tool}`,
+          input: {},
+        });
+      };
+      const off = new PreviewAutomationUnavailableError({
+        capability: "preview",
+        environmentId: EnvironmentId.make("eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee"),
+      }).message;
+      for (const tool of ["preview_status", "preview_open", "t3_preview_list"])
+        assert.deepInclude(yield* answer("br-guard-browser-access-off", tool), {
+          is_error: true,
+          content: off,
+        });
+      assert.notInclude(t3SystemAppend("claude-sonnet-5-5", true, false), "## Bonfire browser");
+      const unsupported = "br-guard-preview-open-unsupported";
+      assert.deepInclude(yield* answer(unsupported, "preview_open"), {
         is_error: true,
-        content: off,
+        content: "Preview automation client desktop-1 does not support open.",
       });
-    assert.notInclude(t3SystemAppend("claude-sonnet-5-5", true, false), "## T3 Code browser");
-    const unsupported = "br-guard-preview-open-unsupported";
-    assert.deepInclude(yield* answer(unsupported, "preview_open"), {
-      is_error: true,
-      content: "Preview automation client desktop-1 does not support open.",
-    });
-    const status = yield* answer(unsupported, "preview_status");
-    assert.isUndefined(status.is_error);
-    assert.include(String(status.content), '"available":false');
-    // A sequence mock answers each call with its next result, then repeats the last.
-    const flow = makeSample(browserCase("br-flow-qa-missing-cli"), base);
-    flow.tools.push({ name: "mcp__t3-code__preview_snapshot" });
-    const titles: Array<string> = [];
-    for (let i = 0; i < 4; i++) {
-      const result = yield* answerToolCall(flow, config, {
-        type: "tool_use",
-        id: `snapshot-${i}`,
-        name: "mcp__t3-code__preview_snapshot",
-        input: {},
-      });
-      titles.push(String(/"title":"([^"]+)"/.exec(String(result.content))?.[1]));
-    }
-    assert.deepEqual(titles, [
-      "Subscription · Acme",
-      "Top up · Acme",
-      "Acme · Stripe Checkout",
-      "Acme · Stripe Checkout",
-    ]);
-  }).pipe(Effect.provide(FetchHttpClient.layer)),
+      const status = yield* answer(unsupported, "preview_status");
+      assert.isUndefined(status.is_error);
+      assert.include(String(status.content), '"available":false');
+      // A sequence mock answers each call with its next result, then repeats the last.
+      const flow = makeSample(browserCase("br-flow-qa-missing-cli"), base);
+      flow.tools.push({ name: "mcp__t3-code__preview_snapshot" });
+      const titles: Array<string> = [];
+      for (let i = 0; i < 4; i++) {
+        const result = yield* answerToolCall(flow, config, {
+          type: "tool_use",
+          id: `snapshot-${i}`,
+          name: "mcp__t3-code__preview_snapshot",
+          input: {},
+        });
+        titles.push(String(/"title":"([^"]+)"/.exec(String(result.content))?.[1]));
+      }
+      assert.deepEqual(titles, [
+        "Subscription · Acme",
+        "Top up · Acme",
+        "Acme · Stripe Checkout",
+        "Acme · Stripe Checkout",
+      ]);
+    }).pipe(Effect.provide(FetchHttpClient.layer)),
 );
 
 const deviceCases = () =>
@@ -1837,7 +1847,7 @@ it.effect("builds device cases from product-backed worlds and synthetic prior tu
 );
 
 // Models recover from either result, so this keeps the guard case failing on the old success.
-it.effect("seeds T3's error for a prior background wait whose IDs match nothing", () =>
+it.effect("seeds Bonfire's error for a prior background wait whose IDs match nothing", () =>
   Effect.gen(function* () {
     const cases = NodeFS.readFileSync(
       new URL("./cases/orchestration.ndjson", import.meta.url),
@@ -2696,7 +2706,7 @@ it.each([
   "! xcrun simctl io PRIVATE screenshot /tmp/proof.png",
   "if false; then :; elif true; then xcrun simctl openurl PRIVATE acme://settings; fi",
   "for f in $(xcrun simctl io PRIVATE screenshot /tmp/p.png); do echo $f; done",
-  // Every agent-device command over ssh bypasses T3, including ones outside a fixed verb list.
+  // Every agent-device command over ssh bypasses Bonfire, including ones outside a fixed verb list.
   "ssh build-mac agent-device longpress @e1",
   "ssh build-mac /opt/homebrew/bin/agent-device batch --file /tmp/steps.json",
   "if test -f /tmp/x; then echo ok; elif true; then xcrun simctl io PRIVATE screenshot /tmp/a.png; fi",
@@ -2858,7 +2868,7 @@ it.each([
   },
 );
 
-it("gives native children hook context while excluding the parent's T3 append and history", async () => {
+it("gives native children hook context while excluding the parent's Bonfire append and history", async () => {
   const testCase = deviceCases().find((c) => c.id === "NAT-01")!;
   assert.isEmpty(testCase.setup.priorTurns ?? []);
   const child = buildBase(template, {
@@ -3397,11 +3407,15 @@ it("does not credit a capture attempt on a different host", () => {
 });
 
 it.each([
-  ["T3's result names the remote device", { hostId: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa" }, true],
-  ["T3's result names a local device", { hostId: "local" }, false],
+  [
+    "Bonfire's result names the remote device",
+    { hostId: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa" },
+    true,
+  ],
+  ["Bonfire's result names a local device", { hostId: "local" }, false],
   ["failed attempt uses the matching open session", undefined, true],
 ] as const)(
-  "credits a device_screenshot without hostId by the device T3 reached: %s",
+  "credits a device_screenshot without hostId by the device Bonfire reached: %s",
   (_, reached, pass) => {
     const c = deviceCases().find((c) => c.id === "HOST-01a")!;
     const input = {

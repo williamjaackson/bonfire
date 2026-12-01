@@ -186,7 +186,7 @@ function runShellEnvironment(input: {
 describe("DesktopShellEnvironment", () => {
   it.effect.each([
     { platform: "linux" as const, runtime: { APPDIR: "/opt/t3.AppDir/" }, scrub: true },
-    { platform: "linux" as const, runtime: { APPIMAGE: "/opt/T3.AppImage" }, scrub: true },
+    { platform: "linux" as const, runtime: { APPIMAGE: "/opt/Bonfire.AppImage" }, scrub: true },
     { platform: "linux" as const, runtime: {}, scrub: false },
     { platform: "darwin" as const, runtime: { APPDIR: "/opt/t3.AppDir/" }, scrub: false },
   ])(

@@ -25,8 +25,10 @@ import {
 } from "./providerCompatibility.ts";
 import * as ModelCatalog from "@t3tools/provider-core/server/ModelCatalog";
 
+// Bonfire's own copy, so upstream cannot change a Bonfire install's model list or version gates.
+// Until that repository serves the file, the fetch fails and the bundled manifest stands.
 const MODEL_MANIFEST_URL =
-  "https://raw.githubusercontent.com/pingdotgg/t3code/main/apps/server/src/provider/model-manifest.json";
+  "https://raw.githubusercontent.com/williamjaackson/bonfire/main/apps/server/src/provider/model-manifest.json";
 
 const MANIFEST_TTL_MS = 60 * 60 * 1000;
 
