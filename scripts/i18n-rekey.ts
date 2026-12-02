@@ -10,12 +10,17 @@ import * as NodePath from "node:path";
 import * as NodeURL from "node:url";
 import * as Yaml from "yaml";
 
-// Kept in step with scripts/i18n-check.ts, which explains the two ways of running the gt CLI.
-const GENERATE: Record<string, readonly [string, ...string[]]> = {
-  "apps/web": [process.execPath, "node_modules/gt/bin/main.js", "generate"],
-  "apps/mobile": [process.execPath, "node_modules/gt/bin/main.js", "generate"],
-  "apps/desktop": [process.execPath, "scripts/i18n-generate.mjs"],
-};
+const APPS = ["apps/web", "apps/mobile", "apps/desktop"];
+
+// The gt CLI runs through Node because the `.bin/gt` shim is a shell script Windows cannot spawn.
+// An app can wrap the CLI in a script of its own, as desktop did until General Translation v12.
+// This runs during a merge, on a tree upstream has just changed, so it looks for that script
+// instead of naming it: upstream adds and removes one without this file hearing of it.
+function generateCommand(appDir: string): string[] {
+  return NodeFS.existsSync(NodePath.join(appDir, "scripts/i18n-generate.mjs"))
+    ? ["scripts/i18n-generate.mjs"]
+    : ["node_modules/gt/bin/main.js", "generate"];
+}
 
 // JSX entries (`<T>`) are arrays and objects, so an entry is any JSON value.
 type Entry = string | number | boolean | null | Entry[] | { [key: string]: Entry };
@@ -88,12 +93,31 @@ function committed(file: string): Catalog {
   }
 }
 
+// General Translation v12 writes a string with variables as its parts, ["Hi ", ["name"]], where
+// v11 wrote one ICU message, "Hi {name}". This reads the older form as the newer one. It returns
+// undefined for a message with more in it than plain variables (a plural, quoted braces), which
+// has no such simple reading.
+const VARIABLE = /\{([A-Za-z_]\w*)\}/g;
+function asParts(entry: Entry): Entry | undefined {
+  if (typeof entry !== "string" || !/[{}]/.test(entry)) return entry;
+  if (/[{}]/.test(entry.replace(VARIABLE, "")) || /''|'[{}<>#|]/.test(entry)) return undefined;
+  const parts: Entry[] = [];
+  let end = 0;
+  for (const match of entry.matchAll(VARIABLE)) {
+    if (match.index > end) parts.push(entry.slice(end, match.index));
+    parts.push([match[1]!]);
+    end = match.index + match[0].length;
+  }
+  if (end < entry.length) parts.push(entry.slice(end));
+  return parts;
+}
+
 let moved = 0;
 let kept = 0;
 const untranslated: string[] = [];
 const written: string[] = [];
 
-for (const [app, [command, ...args]] of Object.entries(GENERATE)) {
+for (const app of APPS) {
   const appDir = NodePath.join(root, app);
   const config = readJson(NodePath.join(appDir, "gt.config.json"));
   const catalogFile = (locale: string) =>
@@ -118,10 +142,11 @@ for (const [app, [command, ...args]] of Object.entries(GENERATE)) {
       tmpConfig,
       JSON.stringify({ ...config, locales: [], files: { gt: { output: `${tmp}/[locale].json` } } }),
     );
-    const gt = NodeChildProcess.spawnSync(command, [...args, "--config", tmpConfig], {
-      cwd: appDir,
-      encoding: "utf8",
-    });
+    const gt = NodeChildProcess.spawnSync(
+      process.execPath,
+      [...generateCommand(appDir), "--config", tmpConfig],
+      { cwd: appDir, encoding: "utf8" },
+    );
     if (gt.status !== 0) {
       console.error(`${app}: gt generate failed\n${gt.stdout}${gt.stderr}`);
       process.exit(1);
@@ -149,11 +174,37 @@ for (const [app, [command, ...args]] of Object.entries(GENERATE)) {
   const own = new Map<string, Catalog>(
     (config.locales as string[]).map((locale) => [locale, committed(catalogFile(locale))]),
   );
-  // A key is a hash of the English, so this fork's entry under the same key translates the same text.
+  // A key is a hash of the English, so this fork's entry under the same key translates the same
+  // text. An upgrade of General Translation can change how it hashes, and every key with it; then
+  // the entry is the one whose English reads the same. The English says nothing of a string's
+  // context, so that holds only while one string on each side reads that way.
+  const ownSource = committed(catalogFile(config.defaultLocale));
+  const ownKeys = new Map<string, string | undefined>();
+  for (const [key, entry] of Object.entries(ownSource)) {
+    const text = comparable(asParts(entry) ?? entry);
+    ownKeys.set(text, ownKeys.has(text) ? undefined : key);
+  }
+  const unplaced = new Map<string, number>();
+  for (const [key, entry] of Object.entries(source)) {
+    if (Object.hasOwn(sourceBefore, key) || placed.has(key) || Object.hasOwn(ownSource, key)) {
+      continue;
+    }
+    const text = comparable(entry);
+    unplaced.set(text, (unplaced.get(text) ?? 0) + 1);
+  }
+  const ownKeyFor = (key: string): string | undefined => {
+    if (Object.hasOwn(ownSource, key)) return key;
+    const text = comparable(source[key]!);
+    return unplaced.get(text) === 1 ? ownKeys.get(text) : undefined;
+  };
   const ownTranslation = (locale: string, key: string): Entry | undefined => {
-    const entry = own.get(locale)?.[key];
-    return entry !== undefined && comparable(entry) !== comparable(source[key]!)
-      ? entry
+    const ownKey = ownKeyFor(key);
+    const entry = ownKey === undefined ? undefined : own.get(locale)?.[ownKey];
+    if (entry === undefined) return undefined;
+    // Written the way the source writes this string now.
+    const translation = typeof source[key] === "string" ? entry : asParts(entry);
+    return translation !== undefined && comparable(translation) !== comparable(source[key]!)
+      ? translation
       : undefined;
   };
   for (const [key, entry] of Object.entries(source)) {

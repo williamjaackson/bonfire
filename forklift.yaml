@@ -30,8 +30,10 @@ ours:
 
 regenerate:
   pnpm-lock.yaml: pnpm install --lockfile-only
-  # Catalog keys are hashes of the English text, which the rename rules below change.
-  "apps/*/src/i18n/translations/*.json": node scripts/i18n-rekey.ts
+  # Catalog keys are hashes of the English text, which the rename rules below change. The script
+  # runs the General Translation CLI, and upstream can upgrade that in the very merge being built,
+  # so what the merged tree asks for is installed first.
+  "apps/*/src/i18n/translations/*.json": pnpm install --no-frozen-lockfile && node scripts/i18n-rekey.ts
 
 # Upstream's names, wherever a user, a model or a build artifact would show
 # them. A rule with `replace` rewrites new upstream lines by itself. Each rule
