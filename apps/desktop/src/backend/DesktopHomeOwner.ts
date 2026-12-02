@@ -108,30 +108,18 @@ export const homeOwnedMessage = (owner: Option.Option<HomeOwner>): string =>
       if (owner.serviceManaged) {
         return owner.serverVersion
           ? m(
-              msg(
-                "The Bonfire background service is using this Bonfire home (PID {pid}, port {port}, version {version}). Stop it with `bonfire service uninstall`, passing `--base-dir` with this Bonfire home, and reopen Bonfire. You can also set a separate T3CODE_HOME and pair with the running server.",
-              ),
-              variables,
+              msg`The Bonfire background service is using this Bonfire home (PID ${{ pid: variables.pid }}, port ${{ port: variables.port }}, version ${{ version: variables.version }}). Stop it with \`bonfire service uninstall\`, passing \`--base-dir\` with this Bonfire home, and reopen Bonfire. You can also set a separate T3CODE_HOME and pair with the running server.`,
             )
           : m(
-              msg(
-                "The Bonfire background service is using this Bonfire home (PID {pid}, port {port}). Stop it with `bonfire service uninstall`, passing `--base-dir` with this Bonfire home, and reopen Bonfire. You can also set a separate T3CODE_HOME and pair with the running server.",
-              ),
-              variables,
+              msg`The Bonfire background service is using this Bonfire home (PID ${{ pid: variables.pid }}, port ${{ port: variables.port }}). Stop it with \`bonfire service uninstall\`, passing \`--base-dir\` with this Bonfire home, and reopen Bonfire. You can also set a separate T3CODE_HOME and pair with the running server.`,
             );
       }
       return owner.serverVersion
         ? m(
-            msg(
-              "Another Bonfire server (for example `bonfire serve`, or one started over SSH) is using this Bonfire home (PID {pid}, port {port}, version {version}). If a Bonfire app on another machine started it over SSH, that app restarts it: remove or disconnect that SSH environment there, or quit that app. Then stop the server, and reopen Bonfire. You can also set a separate T3CODE_HOME and pair with the running server.",
-            ),
-            variables,
+            msg`Another Bonfire server (for example \`bonfire serve\`, or one started over SSH) is using this Bonfire home (PID ${{ pid: variables.pid }}, port ${{ port: variables.port }}, version ${{ version: variables.version }}). If a Bonfire app on another machine started it over SSH, that app restarts it: remove or disconnect that SSH environment there, or quit that app. Then stop the server, and reopen Bonfire. You can also set a separate T3CODE_HOME and pair with the running server.`,
           )
         : m(
-            msg(
-              "Another Bonfire server (for example `bonfire serve`, or one started over SSH) is using this Bonfire home (PID {pid}, port {port}). If a Bonfire app on another machine started it over SSH, that app restarts it: remove or disconnect that SSH environment there, or quit that app. Then stop the server, and reopen Bonfire. You can also set a separate T3CODE_HOME and pair with the running server.",
-            ),
-            variables,
+            msg`Another Bonfire server (for example \`bonfire serve\`, or one started over SSH) is using this Bonfire home (PID ${{ pid: variables.pid }}, port ${{ port: variables.port }}). If a Bonfire app on another machine started it over SSH, that app restarts it: remove or disconnect that SSH environment there, or quit that app. Then stop the server, and reopen Bonfire. You can also set a separate T3CODE_HOME and pair with the running server.`,
           );
     },
   });
