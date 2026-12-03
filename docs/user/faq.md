@@ -23,7 +23,7 @@ Nothing. You pay your own model/agent providers.
 
 ## Can I fork or redistribute Bonfire?
 
-Yes, for the source code. The [MIT License](../../LICENSE) covers source code only—not T3 Tools, Inc.'s trademarks, names, wordmarks, logos, or icons. Bonfire is itself an unofficial fork based on the T3 Code source code, not affiliated with or endorsed by T3 Tools, Inc.; any public fork or build must likewise use its own branding and clearly state that it is unofficial. See [TRADEMARK.md](../../TRADEMARK.md).
+Yes, for the source code. The [MIT License](https://github.com/williamjaackson/bonfire/blob/main/LICENSE) covers source code only—not T3 Tools, Inc.'s trademarks, names, wordmarks, logos, or icons. Bonfire is itself an unofficial fork based on the T3 Code source code, not affiliated with or endorsed by T3 Tools, Inc.; any public fork or build must likewise use its own branding and clearly state that it is unofficial. See [TRADEMARK.md](https://github.com/williamjaackson/bonfire/blob/main/TRADEMARK.md).
 
 ## Why is my Claude 5-hour limit draining so fast?
 

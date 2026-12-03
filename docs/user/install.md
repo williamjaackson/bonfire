@@ -10,7 +10,7 @@ You need at least one installed, authenticated coding agent (provider) before st
 
 ## Command line
 
-Build the server from source with `vp` ([development runbook](../operations/00_development.md#first-checkout)):
+Build the server from source with `vp` ([development runbook](https://github.com/williamjaackson/bonfire/blob/main/docs/operations/00_development.md#first-checkout)):
 
 ```bash
 git clone https://github.com/williamjaackson/bonfire
