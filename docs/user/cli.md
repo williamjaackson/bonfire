@@ -12,7 +12,7 @@ See [Install Bonfire](./install.md#command-line) to build it from source.
 | `bonfire serve`                    | Start the server without opening a browser (`--lan`, `--tailscale-serve`, `--host`, `--port`, `--base-dir`).                          |
 | `bonfire app [path]`               | Open a directory as a project/thread in the running desktop app.                                                                      |
 | `bonfire up`                       | Interactive setup for remote access (Bonfire Connect and/or LAN) plus background service (`--connect`, `--lan`, `--no-lan`, `--yes`). |
-| `bonfire connect`                  | Manage Bonfire Connect (`bonfire connect`, `status`, `login`, `logout`, `link`, `unlink`).                                            |
+| `bonfire connect`                  | Manage Bonfire Connect (`bonfire connect`, `--for <email>`, `request`, `status`, `login`, `logout`, `link`, `unlink`).                |
 | `bonfire status`                   | Show how other devices can reach this host (`--json`).                                                                                |
 | `bonfire pair`                     | Generate a one-time pairing URL / QR code (`--tailscale`, `--scope <scope>`).                                                         |
 
@@ -34,12 +34,12 @@ See [Install Bonfire](./install.md#command-line) to build it from source.
 
 ## Environments, auth, themes, and policy
 
-| Command               | Description                                                                                                                                                 |
-| --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `bonfire environment` | Link or manage peer environments (`bonfire environment link <addr> --pairing-code <code> --access <mode>`, `--from <file>`).                                |
-| `bonfire auth`        | Manage pairing codes, sessions, and Bonfire Connect device approvals (`pairing create`, `session list/revoke/issue`, `connect-device list/approve/revoke`). |
-| `bonfire theme`       | Manage server-published themes (`set <id>`, `clear`, `show`). See [Appearance](./appearance.md#environment-themes).                                         |
-| `bonfire policy`      | Validate, inspect, and generate MDM/GPO templates for [managed policies](./managed-policy.md) (`check`, `show`, `settings`, `templates`).                   |
+| Command               | Description                                                                                                                                                                                |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `bonfire environment` | Name this environment on every device (`bonfire environment name "Big Box"`, `--reset`), or link peer environments (`link <addr> --pairing-code <code> --access <mode>`, `--from <file>`). |
+| `bonfire auth`        | Manage pairing codes, sessions, and Bonfire Connect device approvals (`pairing create`, `session list/revoke/issue`, `connect-device list/approve/revoke`).                                |
+| `bonfire theme`       | Manage server-published themes (`set <id>`, `clear`, `show`). See [Appearance](./appearance.md#environment-themes).                                                                        |
+| `bonfire policy`      | Validate, inspect, and generate MDM/GPO templates for [managed policies](./managed-policy.md) (`check`, `show`, `settings`, `templates`).                                                  |
 
 ## Diagnostics and maintenance
 

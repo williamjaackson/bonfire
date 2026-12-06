@@ -14,7 +14,6 @@ import sharp from "sharp";
 type IconVariant = "dev" | "nightly" | "prod";
 
 const ADAPTIVE_CANVAS = 432;
-const SPLASH_CANVAS = 1152;
 const TEXT = { x: 9, y: 2, width: 79, height: 93 };
 const WORDMARK_FRACTION = 0.4;
 const SVG_DENSITY = 300;
@@ -95,15 +94,6 @@ const renderForeground = Effect.fn("androidIcons.renderForeground")(function* (
 const renderBackground = (variant: IconVariant, size: number) =>
   solidCanvas(`${variant}-background`, size, BACKGROUND_COLOR);
 
-const renderSplashIcon = Effect.fn("androidIcons.renderSplashIcon")(function* (
-  repositoryRoot: string,
-  variant: IconVariant,
-) {
-  const background = yield* renderBackground(variant, SPLASH_CANVAS);
-  const foreground = yield* renderForeground(repositoryRoot, variant, SPLASH_CANVAS);
-  return yield* composite(`${variant}-splash`, background, [{ input: foreground }]);
-});
-
 const exportAndroidIcons = Effect.gen(function* () {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
@@ -122,9 +112,6 @@ const exportAndroidIcons = Effect.gen(function* () {
     ],
     ["android-icon-background-dev.png", yield* renderBackground("dev", ADAPTIVE_CANVAS)],
     ["android-icon-background-nightly.png", yield* renderBackground("nightly", ADAPTIVE_CANVAS)],
-    ["android-splash-icon-dev.png", yield* renderSplashIcon(repositoryRoot, "dev")],
-    ["android-splash-icon-nightly.png", yield* renderSplashIcon(repositoryRoot, "nightly")],
-    ["android-splash-icon-prod.png", yield* renderSplashIcon(repositoryRoot, "prod")],
   ] as const;
   for (const [name, contents] of outputs) {
     yield* fs.writeFile(path.join(repositoryRoot, OUTPUT_DIRECTORY, name), contents);
