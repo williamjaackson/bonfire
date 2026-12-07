@@ -268,10 +268,10 @@
   "82bcca755b3375da": "El túnel de vista previa está desactivado allí, así que sus servidores locales solo se abren en el navegador transmitido.",
   "02149a5e94cf92b9": "Este dispositivo no puede abrir páginas de localhost",
   "01e9eeba94f16e47": [["reason"], " Aún puedes usar el navegador transmitido para esta pestaña."],
-  "dfeb121b3d5b58c6": ["Actualiza Bonfire en ", ["environment"]],
+  "89a4f0df8b7e7c36": ["Actualiza Bonfire en ", ["environment"]],
   "75468727bc97f171": ["Sin conexión con ", ["environment"]],
   "ef0966762e0bc8a2": ["No se puede acceder a ", ["host"]],
-  "af5b12bdf2165f3d": [
+  "e18ea4de05f18b59": [
     ["environment"],
     " ejecuta una versión de Bonfire que no puede abrir sus páginas de localhost en este dispositivo. Actualízala allí y vuelve a intentarlo."
   ],
@@ -330,13 +330,13 @@
       }
     ]
   ],
-  "dc169b011b0738a6": [
+  "2512c828a12aca04": [
     ["device"],
     " se conectó a través de ",
     ["product"],
     ". Si no fuiste tú, quítalo en Ajustes → Acceso en Bonfire en ese ordenador."
   ],
-  "c8b9648b261cadc6": [
+  "efb0878505eb543e": [
     [
       "count",
       "plural",
@@ -349,13 +349,13 @@
     ["product"],
     ". Si no fuiste tú, quítalos en Ajustes → Acceso en Bonfire en ese ordenador."
   ],
-  "264a434905bff2fe": [
+  "2c6627ebe8b90950": [
     ["device"],
     " se conectó a través de ",
     ["product"],
     ". Si no fuiste tú, quítalo en Ajustes → Acceso en Bonfire en cada ordenador."
   ],
-  "6d9f3fb9c7f97392": [
+  "35c19fffeb50d7ad": [
     [
       "count",
       "plural",
@@ -610,7 +610,7 @@
   "20de429f218cecde": [["name"], " está sobrecargado"],
   "cc68f10e6c5a1150": "Los agentes esperan una y otra vez mientras el sistema libera memoria, así que pueden dejar de responder. Detener el agente más grande ayuda al resto.",
   "86bfd4007360f1b2": "Los agentes fallan cuando el disco se llena. Elimina los worktrees que ya no necesites.",
-  "54088d2b7b56b87b": [
+  "1b2b6ffdfd781961": [
     "Quedan ",
     ["free"],
     " donde Bonfire guarda sus datos y worktrees. Los agentes fallan cuando se llena. Elimina los worktrees que ya no necesites."
@@ -871,7 +871,7 @@
   "06f372b474ad4cc7": "Entorno sin conexión",
   "d499607681259951": "Vuelve a conectarte para cargar issues.",
   "9d4dd7d1d3c2c1bf": "Issues no disponibles",
-  "129754340233135d": "Actualiza el servidor de Bonfire del entorno para explorar issues.",
+  "8c961e65363f40bf": "Actualiza el servidor de Bonfire del entorno para explorar issues.",
   "a20baba0c6f9c47f": "Conectar un entorno",
   "6302509a41c43566": "Añade un entorno en Ajustes para explorar sus issues.",
   "ee07a37a7d4fa36f": "No se pudo cargar la página siguiente.",
@@ -2304,7 +2304,7 @@
   "4453bd64f3953ed4": ["Carpeta de configuración, p. ej., ", ["path"]],
   "200b118f02777c45": "Añadir",
   "a7ddc2e3231f2462": "Actualizar entornos",
-  "b7a9f45c51f95881": ["Inicia sesión en tu cuenta de Bonfire para configurar ", ["product"], "."],
+  "7ae322c53183a4a3": ["Inicia sesión en tu cuenta de Bonfire para configurar ", ["product"], "."],
   "ec88a8212d95fe67": "No volver a mostrar",
   "f340e3b7ed882d90": [
     "Sigue en tu cuenta de ",
@@ -2402,17 +2402,17 @@
   "27c4ea0622dd8d08": "Aún no hay entornos conectados.",
   "20fb17df3ae85930": "Toca + para añadir una.",
   "30744965b7824336": "Desactivado",
-  "a0027242afc82925": "Los agentes no envían comentarios al equipo de Bonfire.",
+  "1b91f5a995c27027": "Los agentes no envían comentarios al equipo de Bonfire.",
   "67b629d0f2dcabdb": "Cuando lo pida",
   "0c642bfe7530bfda": "Cuando lo pides, ves un breve informe y lo envías si lo apruebas.",
   "7649181bd2173f19": "Automático",
-  "1c3550ca6f3e631a": "Los agentes también informan por su cuenta de los problemas que encuentran en Bonfire.",
+  "4a8c19ea712be0c6": "Los agentes también informan por su cuenta de los problemas que encuentran en Bonfire.",
   "7f4410b72f4ab572": ["Beta: ", ["feature"]],
   "1c1929d5704758d3": "Entornos vinculados",
   "c7bf5f50c9f01bd4": "Permite que los agentes de una máquina trabajen en tus otras máquinas, y los de ellas en esta. Actívalo en cada máquina. Mientras esté desactivado, no se inicia nada nuevo a través de un vínculo; las tareas en curso terminan.",
   "eaa192350a5a77de": "Checkout rápido de worktrees",
-  "852caba091be79ab": "En un Mac, clona los nuevos worktrees desde un checkout en caché en la carpeta de inicio de Bonfire en lugar de escribir cada archivo. Usa el checkout normal de Git cuando no puede. Al desactivarlo se elimina la caché.",
-  "6bcab932555ed08c": "Los informes se envían al equipo de Bonfire. Los que solicitas se te muestran primero en una tarjeta, con un resumen de los turnos recientes. Activa «Incluir la conversación» ahí para añadir los mensajes de los turnos de los que trata el informe.",
+  "83f568c105db6eb4": "En un Mac, clona los nuevos worktrees desde un checkout en caché en la carpeta de inicio de Bonfire en lugar de escribir cada archivo. Usa el checkout normal de Git cuando no puede. Al desactivarlo se elimina la caché.",
+  "e14bb78a36eee671": "Los informes se envían al equipo de Bonfire. Los que solicitas se te muestran primero en una tarjeta, con un resumen de los turnos recientes. Activa «Incluir la conversación» ahí para añadir los mensajes de los turnos de los que trata el informe.",
   "e16a9dad2a2b646f": "Conecta un entorno para probar sus betas.",
   "115808deb6cce3ae": "Beta: Comentarios de agentes",
   "0679c5c182b11ff5": ["Beta: Comentarios de agentes · ", ["label"]],
@@ -2854,7 +2854,7 @@
   "ed2b58aa84b4ca1c": "Mantener activo mientras trabajan los agentes",
   "6422aaf10e826a7a": "Evita que el equipo entre en reposo mientras los agentes trabajan. Cerrar la tapa de un portátil lo pone en reposo igualmente.",
   "b35682794f0edef1": "Conexiones",
-  "e629567149ce1724": "Cuenta de Bonfire",
+  "d77952e8ed8eb3a8": "Cuenta de Bonfire",
   "d29aa6295b2ed960": "iniciar sesión",
   "15368ca423bc9cd5": "cerrar sesión",
   "d84e696bb1658803": "login",
@@ -3438,8 +3438,8 @@
   "334d39ccc4da3883": "Introducir valores de forma segura",
   "60bdf5a1798475b3": "Introducir de forma segura",
   "11635de46626cc0f": "Rechazar",
-  "40a7e6fe2f6fce24": "Comentarios para el equipo de Bonfire",
-  "04c01f2b2fd9f85e": "¿Enviar este informe al equipo de Bonfire?",
+  "54d5c72fe57bdafd": "Comentarios para el equipo de Bonfire",
+  "afaa00dc37c1bf83": "¿Enviar este informe al equipo de Bonfire?",
   "b8cf226928423636": "Esto es todo lo que sale de tu máquina. No se envía nada hasta que toques Enviar.",
   "840a2c62208b6191": "Incluir la conversación",
   "3edaf4f782a485b3": "Solo quien pueda ejecutar agentes en esta máquina puede enviarlo o rechazarlo.",
@@ -3618,7 +3618,7 @@
   "6d49600afc9dede2": "No hay mensajes esperando en esta cola.",
   "509a461bc24d0107": "Adjuntos",
   "7ac271fd763812bc": "Mensaje en cola",
-  "202218c66cf95127": "Enviado por Bonfire",
+  "6bd982f87bb1f7a5": "Enviado por Bonfire",
   "79dc8f0e03d92a29": "Editando",
   "a4a5a4c55a65e00d": ["Acciones del mensaje en cola ", ["number"]],
   "30acc752519ca54c": "Enviar ahora",
@@ -13534,6 +13534,13 @@
   "9c628cb3fde9da73": "Los videos de más de 50 MB no se pueden compartir directamente. Guárdalo en tu dispositivo o comparte un enlace temporal (los destinatarios deben poder acceder a este servidor).",
   "c8e72948aaef7156": "Guardado",
   "d7607321ec3bd1a8": "Guardar",
+  "5963543c7c6a2c47": "Respuesta háptica",
+  "b5db608b982cf547": "Háptica al transmitir",
+  "83b0225b2d79b155": "Vibrar mientras llegan las respuestas.",
+  "d10ff70f121a7296": "háptica",
+  "b81bb062c27f461b": "háptica al transmitir",
+  "a1c25237e923958d": "vibración",
+  "0a118e17be80ac33": "vibrar",
   "f86e7e678621647e": "No se pudo añadir el equipo",
   "8b883c038d6b98a6": "No se pudo rechazar el equipo",
   "c8b8bfa02ce2575d": "Equipos que esperan unirse",
@@ -13659,7 +13666,7 @@
   "06159fe223ae0433": "Omitir bloques de código",
   "95be9183d2878d55": "Detener la vista previa",
   "92d17671e6a4dff8": "Reproducir vista previa",
-  "184c28e16922152d": "Esto es Bonfire. La respuesta de tu agente está lista para leerse en voz alta.",
+  "8310d8286aa2d306": "Esto es Bonfire. La respuesta de tu agente está lista para leerse en voz alta.",
   "8ed56457c94b3078": "Se ejecuta en el entorno seleccionado, así que las respuestas se leen sin salir de él.",
   "635dac88b4f0e978": ["Cancelar la descarga de ", ["name"]],
   "f3df412f1662e110": [["percent"], "% descargado"],
@@ -13700,65 +13707,200 @@
   ],
   "172bd168010e1783": "Ningún modelo de voz coincide.",
   "15cf1e5f6faf65ee": "Ninguna voz coincide.",
-  "54d5c72fe57bdafd": "Comentarios para el equipo de Bonfire",
-  "89a4f0df8b7e7c36": ["Actualiza Bonfire en ", ["environment"]],
-  "e18ea4de05f18b59": [
-    ["environment"],
-    " ejecuta una versión de Bonfire que no puede abrir sus páginas de localhost en este dispositivo. Actualízala allí y vuelve a intentarlo."
-  ],
-  "7ae322c53183a4a3": ["Inicia sesión en tu cuenta de Bonfire para configurar ", ["product"], "."],
-  "2512c828a12aca04": [
-    ["device"],
-    " se conectó a través de ",
-    ["product"],
-    ". Si no fuiste tú, quítalo en Ajustes → Acceso en Bonfire en ese ordenador."
-  ],
-  "efb0878505eb543e": [
+  "2a2fa55f8a6965af": "Objetivo",
+  "a49ef781dc54ea85": "Copiar objetivo",
+  "8a4854e7c82b6069": "Muestra el objetivo y el uso",
+  "48be2e3b88eaa9d1": "Seleccionar",
+  "eef86042b35e9374": "Seleccionar hilos",
+  "e881e0167d419c25": [["title"], " (seleccionado)"],
+  "d94129ffe0e9924e": [["title"], " (no seleccionado)"],
+  "4155b76a259950e4": ["Resolver (", ["count"], ")"],
+  "6b3182e820b112bf": ["Quitar de resueltos (", ["count"], ")"],
+  "9880288bddc83b5a": ["Archivar (", ["count"], ")"],
+  "09c559484f1464e3": ["Posponer (", ["count"], ")"],
+  "28fac855eaafbc19": ["Reactivar (", ["count"], ")"],
+  "cf2eb95127c7b368": ["Fijar (", ["count"], ")"],
+  "b94750dcbef2bb4d": ["Desfijar (", ["count"], ")"],
+  "d5c00487eb087c4c": ["Regenerar títulos (", ["count"], ")"],
+  "d16419640330f989": "Regenerar títulos",
+  "0dd9c50df357f591": ["Marcar como no leído (", ["count"], ")"],
+  "fc5b2a4b55f5fcc0": ["Eliminar (", ["count"], ")"],
+  "8738fbeb3a1cf5db": [
     [
       "count",
       "plural",
       {
-        "one": [["count"], " dispositivo se conectó"],
-        "other": [["count"], " dispositivos se conectaron"]
+        "one": [["count"], " seleccionado"],
+        "other": [["count"], " seleccionados"]
       }
-    ],
-    " a través de ",
-    ["product"],
-    ". Si no fuiste tú, quítalos en Ajustes → Acceso en Bonfire en ese ordenador."
+    ]
   ],
-  "2c6627ebe8b90950": [
-    ["device"],
-    " connected through ",
-    ["product"],
-    ". If this was not you, remove it in Settings → Access in Bonfire on each computer."
-  ],
-  "35c19fffeb50d7ad": [
+  "80573729671bc914": "Cancelar selección",
+  "f47d10ffa0b3695e": [
     [
       "count",
       "plural",
       {
-        "one": [["count"], " device"],
-        "other": [["count"], " devices"]
+        "one": ["No se pudo resolver ", ["count"], " hilo"],
+        "other": ["No se pudieron resolver ", ["count"], " hilos"]
       }
-    ],
-    " connected through ",
-    ["product"],
-    ". If this was not you, remove them in Settings → Access in Bonfire on each computer."
+    ]
   ],
-  "1b2b6ffdfd781961": [
-    "Quedan ",
-    ["free"],
-    " donde Bonfire guarda sus datos y worktrees. Los agentes fallan cuando se llena. Elimina los worktrees que ya no necesites."
+  "039627a71a320b43": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["No se pudo quitar ", ["count"], " hilo de resueltos"],
+        "other": ["No se pudieron quitar ", ["count"], " hilos de resueltos"]
+      }
+    ]
   ],
-  "8c961e65363f40bf": "Actualiza el servidor de Bonfire del entorno para explorar issues.",
+  "0d201fedf15c35be": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["No se pudo posponer ", ["count"], " hilo"],
+        "other": ["No se pudieron posponer ", ["count"], " hilos"]
+      }
+    ]
+  ],
+  "767a48d6d8f93ee5": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["No se pudo reactivar ", ["count"], " hilo"],
+        "other": ["No se pudieron reactivar ", ["count"], " hilos"]
+      }
+    ]
+  ],
+  "589c51f650ba0b4d": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["No se pudo fijar ", ["count"], " hilo"],
+        "other": ["No se pudieron fijar ", ["count"], " hilos"]
+      }
+    ]
+  ],
+  "0ed2ab439be022b6": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["No se pudo desfijar ", ["count"], " hilo"],
+        "other": ["No se pudieron desfijar ", ["count"], " hilos"]
+      }
+    ]
+  ],
+  "a7d31a790bc73175": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["No se pudo regenerar ", ["count"], " título"],
+        "other": ["No se pudieron regenerar ", ["count"], " títulos"]
+      }
+    ]
+  ],
+  "892bb98d33e1ccf2": "No se pudo marcar el hilo como no leído.",
+  "4c0c891c91aca1dd": "No se pudo marcar el hilo como no leído",
+  "a34a4a636f193311": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["No se pudo marcar ", ["count"], " hilo como no leído"],
+        "other": ["No se pudieron marcar ", ["count"], " hilos como no leídos"]
+      }
+    ]
+  ],
+  "34967004640915a5": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["No se pudo archivar ", ["count"], " hilo"],
+        "other": ["No se pudieron archivar ", ["count"], " hilos"]
+      }
+    ]
+  ],
+  "67b15904fced4288": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["¿Eliminar ", ["count"], " hilo?"],
+        "other": ["¿Eliminar ", ["count"], " hilos?"]
+      }
+    ]
+  ],
+  "46d17a7af9b7dd41": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [
+          "Este ",
+          ["count"],
+          " hilo se eliminará permanentemente, incluido su historial de terminal."
+        ],
+        "other": [
+          "Estos ",
+          ["count"],
+          " hilos se eliminarán permanentemente, incluido su historial de terminal."
+        ]
+      }
+    ]
+  ],
+  "5fb8231d1d42c797": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["No se pudo eliminar ", ["count"], " hilo"],
+        "other": ["No se pudieron eliminar ", ["count"], " hilos"]
+      }
+    ]
+  ],
+  "2e7823c3a1ea0564": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " hilo resuelto"],
+        "other": [["count"], " hilos resueltos"]
+      }
+    ]
+  ],
+  "665b0fefb5dad10b": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " hilo pospuesto"],
+        "other": [["count"], " hilos pospuestos"]
+      }
+    ]
+  ],
+  "30592e2c1fb19357": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " hilo desfijado"],
+        "other": [["count"], " hilos desfijados"]
+      }
+    ]
+  ],
+  "aee6ee218f9a6d73": "Deselecciona este hilo.",
+  "7e2ae05570ad9a39": "Selecciona este hilo.",
   "4d78fe6980570b41": [
     "Bonfire es una bifurcación no oficial basada en el código fuente de ",
     ["upstream"],
     ". No está afiliado a T3 Tools, Inc. ni cuenta con su respaldo."
-  ],
-  "d77952e8ed8eb3a8": "Cuenta de Bonfire",
-  "83f568c105db6eb4": "En un Mac, clona los nuevos worktrees desde un checkout en caché en la carpeta de inicio de Bonfire en lugar de escribir cada archivo. Usa el checkout normal de Git cuando no puede. Al desactivarlo se elimina la caché.",
-  "1b91f5a995c27027": "Los agentes no envían comentarios al equipo de Bonfire.",
-  "4a8c19ea712be0c6": "Los agentes también informan por su cuenta de los problemas que encuentran en Bonfire.",
-  "6bd982f87bb1f7a5": "Enviado por Bonfire"
+  ]
 }
