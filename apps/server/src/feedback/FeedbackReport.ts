@@ -129,8 +129,8 @@ export class FeedbackStorageError extends Schema.TaggedError<FeedbackStorageErro
 /** The MCP client label `bonfire feedback` signs in with, so its reports count as `cli`. */
 export const FEEDBACK_CLI_CLIENT_LABEL = "bonfire feedback cli";
 
-/** Listed `bonfire` command paths a report may name. A CLI test keeps this in step with binCli. */
-export const T3_CLI_COMMANDS: ReadonlyArray<string> = [
+/** Listed `bonfire` command paths a report may name. */
+const T3_CLI_COMMANDS: ReadonlyArray<string> = [
   "bonfire",
   "bonfire help",
   "bonfire serve",
@@ -150,6 +150,7 @@ export const T3_CLI_COMMANDS: ReadonlyArray<string> = [
   "bonfire auth session list",
   "bonfire auth session revoke",
   "bonfire environment",
+  "bonfire environment name",
   "bonfire environment link",
   "bonfire environment list",
   "bonfire environment unlink",
@@ -209,6 +210,9 @@ export const T3_CLI_COMMANDS: ReadonlyArray<string> = [
   "bonfire connect login",
   "bonfire connect logout",
   "bonfire connect publish",
+  "bonfire connect request",
+  "bonfire connect request status",
+  "bonfire connect request cancel",
   "bonfire connect status",
   "bonfire connect unlink",
 ];

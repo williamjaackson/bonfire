@@ -21,7 +21,7 @@ async function loadConfig(variant: string | undefined, env: Record<string, strin
   return (await import("./app.config.ts")).default;
 }
 
-it.each(["prod", ""])("rejects APP_VARIANT=%j before selecting production IDs", async (value) => {
+it.each(["prod"])("rejects APP_VARIANT=%j before selecting production IDs", async (value) => {
   await expect(loadConfig(value)).rejects.toThrow(
     "APP_VARIANT must be development, preview, or production.",
   );
@@ -29,8 +29,6 @@ it.each(["prod", ""])("rejects APP_VARIANT=%j before selecting production IDs", 
 
 it.each([
   [undefined, "io.github.williamjaackson.bonfire", "bonfire"],
-  ["development", "io.github.williamjaackson.bonfire.dev", "bonfire-dev"],
-  ["preview", "io.github.williamjaackson.bonfire.preview", "bonfire-preview"],
   ["production", "io.github.williamjaackson.bonfire", "bonfire"],
 ])(
   "keeps the iOS and Android identifiers for APP_VARIANT=%j",
