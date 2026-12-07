@@ -27,6 +27,7 @@ export type SettingsPath =
   | "/settings/diffs"
   | "/settings/keybindings"
   | "/settings/snap-shot"
+  | "/settings/stream-deck"
   | "/settings/providers"
   | "/settings/tools"
   | "/settings/threads"
@@ -109,6 +110,7 @@ export const SETTINGS_SECTION_LABELS: Readonly<Record<SettingsPath, string>> = {
   "/settings/diffs": msg("Diffs & pull requests"),
   "/settings/keybindings": msg("Keybindings"),
   "/settings/snap-shot": msg("SnapShots"),
+  "/settings/stream-deck": msg("Stream Deck"),
   "/settings/providers": msg("Providers"),
   "/settings/threads": msg("Threads"),
   "/settings/browser": msg("Browser"),
@@ -153,6 +155,7 @@ const ALL_SETTINGS_NAV_GROUPS: ReadonlyArray<SettingsNavGroup> = [
       "/settings/keybindings",
       "/settings/voice",
       "/settings/snap-shot",
+      "/settings/stream-deck",
     ],
   },
   {
@@ -1109,6 +1112,30 @@ const SETTINGS_SEARCH_ITEMS = [
   },
   ...KEYBINDING_SEARCH_ITEMS,
   {
+    id: "stream-deck-enabled",
+    title: msg("Use a Stream Deck"),
+    searchTerms: [msg("elgato hardware keys buttons macro pad usage limits widgets")],
+    to: "/settings/stream-deck",
+  },
+  {
+    id: "stream-deck-device",
+    title: msg("Device"),
+    searchTerms: [msg("stream deck connect usb pair")],
+    to: "/settings/stream-deck",
+  },
+  {
+    id: "stream-deck-brightness",
+    title: msg("Brightness"),
+    searchTerms: [msg("stream deck screen dim keys")],
+    to: "/settings/stream-deck",
+  },
+  {
+    id: "stream-deck-keys",
+    title: msg("Stream Deck keys"),
+    searchTerms: [msg("layout pages actions quick replies approve stop commands")],
+    to: "/settings/stream-deck",
+  },
+  {
     id: "snap-shot-enabled",
     title: msg("SnapShots"),
     searchTerms: [msg("window capture screenshot")],
@@ -1630,6 +1657,7 @@ const SETTINGS_CATEGORY_SCOPES: Readonly<Record<SettingsPath, SettingsSearchScop
   "/settings/chat": null,
   "/settings/diffs": null,
   "/settings/snap-shot": null,
+  "/settings/stream-deck": null,
   "/settings/keybindings": null,
   "/settings/providers": null,
   "/settings/threads": null,

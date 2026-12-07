@@ -165,6 +165,7 @@ import {
   useAttachmentUploadStore,
 } from "../../lib/attachmentUploadQueue";
 import { attachmentUploadBlockReason } from "../../lib/attachmentUploadState";
+import { deckComposer } from "../../streamDeck/streamDeckChat";
 import { useDictationShortcut } from "../../speech/useDictationShortcut";
 import { useDictationSubmissionShortcut } from "../../speech/useDictationSubmissionShortcut";
 import { useEnvironmentSpeechInput } from "../../speech/useEnvironmentSpeechInput";
@@ -2608,6 +2609,41 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
     submitComposerRef.current = (mode, intent, options) =>
       submitComposerStable(undefined, mode, intent, options);
   }, [submitComposerStable]);
+  const deckVoiceAvailable = !dictationDisabled && speechInput.available;
+  const startDeckDictation = useStableCallback((sendOnRelease: boolean) =>
+    deckVoiceAvailable
+      ? speechInput.startHeld(
+          sendOnRelease
+            ? () => submitComposerRef.current(undefined, undefined, { afterDictation: true })
+            : undefined,
+        )
+      : null,
+  );
+  const deckRecording = speechInput.state.phase === "recording";
+  const readDeckLevel = useStableCallback(() => speechInput.level);
+  const cancelDeckDictation = speechInput.cancel;
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- publishes the visible composer's microphone to the hardware controller
+  useLayoutEffect(() => {
+    if (backgroundThread || hiddenThread) return;
+    return deckComposer.register({
+      canDictate: deckVoiceAvailable,
+      dictating: voiceInputActive,
+      readLevel: deckRecording ? readDeckLevel : null,
+      start: startDeckDictation,
+      cancel: cancelDeckDictation,
+    });
+  }, [
+    backgroundThread,
+    hiddenThread,
+    deckVoiceAvailable,
+    voiceInputActive,
+    startDeckDictation,
+    cancelDeckDictation,
+    readDeckLevel,
+    deckRecording,
+    attachmentTargetKey,
+  ]);
+
   useDictationSubmissionShortcut({
     enabled: voiceInputActive && !speechInput.preparing,
     formRef: composerFormRef,

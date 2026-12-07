@@ -37,6 +37,7 @@ import {
   WorktreeSubmodules,
 } from "./environment.ts";
 import { KeybindingShortcut } from "./keybindings.ts";
+import { DEFAULT_STREAM_DECK_SETTINGS, StreamDeckSettings } from "./streamDeck.ts";
 import {
   CustomModelSetting,
   DEFAULT_TEXT_GENERATION_MODEL,
@@ -647,6 +648,9 @@ export const ClientSettingsSchema = Schema.Struct({
   // Opt-in TeX typesetting in rendered Markdown. Off keeps math parsing and
   // KaTeX out of the render path entirely.
   mathRenderingEnabled: Schema.Boolean.pipe(Schema.withDecodingDefault(Effect.succeed(false))),
+  streamDeck: StreamDeckSettings.pipe(
+    Schema.withDecodingDefault(Effect.succeed(DEFAULT_STREAM_DECK_SETTINGS)),
+  ),
 });
 export type ClientSettings = typeof ClientSettingsSchema.Type;
 
@@ -2527,5 +2531,6 @@ export const ClientSettingsPatch = Schema.Struct({
   snapShotAnimations: Schema.optionalKey(Schema.Boolean),
   wordWrap: Schema.optionalKey(Schema.Boolean),
   mathRenderingEnabled: Schema.optionalKey(Schema.Boolean),
+  streamDeck: Schema.optionalKey(StreamDeckSettings),
 });
 export type ClientSettingsPatch = typeof ClientSettingsPatch.Type;

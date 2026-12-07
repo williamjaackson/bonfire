@@ -49,6 +49,7 @@ import * as ElectronApp from "../electron/ElectronApp.ts";
 import { m } from "../i18n/messages.ts";
 import * as DesktopRendererHistory from "../telemetry/DesktopRendererHistory.ts";
 import { makeQuitShortcutHandler } from "./QuitHold.ts";
+import { installStreamDeckHidAccess } from "./StreamDeckHidAccess.ts";
 import { copyContextMenuImage } from "./ContextMenuImage.ts";
 import { installMainWindowRemoteRequestHeaderPolicy } from "./RemoteRequestHeaders.ts";
 import { resolveSpellCheckerLanguages } from "./SpellCheckerLanguages.ts";
@@ -803,6 +804,9 @@ export const make = Effect.gen(function* () {
     // when nothing answers. External links are opened through ElectronShell only.
     window.webContents.session.setPermissionRequestHandler((_contents, permission, callback) =>
       callback(permission !== "openExternal"),
+    );
+    installStreamDeckHidAccess(window.webContents.session, (url) =>
+      isSameOriginRendererNavigation({ applicationUrl, navigationUrl: url }),
     );
     // macOS's native checker follows the system languages; elsewhere Chromium keeps en-US.
     if (environment.platform !== "darwin") {
