@@ -214,6 +214,7 @@ export function useEnvironmentSpeechInput(input: HookInput) {
   const busyElsewhere = !owns && voiceInputBlocksSubmission(snapshot.state);
 
   const startRequestRef = useRef(0);
+  const cancelHeldRef = useRef<(() => void) | null>(null);
   const latestRef = useRef({ input, clientSettings, cleanupPrepared, projectWords, session });
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- publishes committed props before an async completion can read them through the session
   useLayoutEffect(() => {
@@ -224,6 +225,7 @@ export function useEnvironmentSpeechInput(input: HookInput) {
   useEffect(() => {
     mountedRef.current = true;
     return () => {
+      cancelHeldRef.current?.();
       mountedRef.current = false;
       startRequestRef.current += 1;
       session?.ownerChanged(latestRef.current.input.ownerKey);
@@ -287,6 +289,7 @@ export function useEnvironmentSpeechInput(input: HookInput) {
   useEffect(() => {
     const previous = previousOwnerRef.current;
     if (previous === input.ownerKey && !input.disabled) return;
+    cancelHeldRef.current?.();
     previousOwnerRef.current = input.ownerKey;
     startRequestRef.current += 1;
     if (previous !== input.ownerKey) session?.ownerChanged(previous);
@@ -445,6 +448,38 @@ export function useEnvironmentSpeechInput(input: HookInput) {
     await session.start(createTarget(), (latestStatus) => void handleStatus(latestStatus));
   });
 
+  const startHeld = useStableCallback((submit?: () => void) => {
+    if (latestRef.current.input.disabled || (session && voiceInputBlocksSubmission(session.state)))
+      return null;
+    const owner = latestRef.current.input.ownerKey;
+    void start();
+    const request = startRequestRef.current;
+    const ownsRecording = () => session?.ownerKey === owner && startRequestRef.current === request;
+    const cancel = () => {
+      if (cancelHeldRef.current === cancel) cancelHeldRef.current = null;
+      if (request !== startRequestRef.current) return;
+      if (ownsRecording()) session?.cancel();
+      startRequestRef.current += 1;
+    };
+    cancelHeldRef.current = cancel;
+    return {
+      cancel,
+      release: () => {
+        if (!session || !ownsRecording() || session.state.phase === "preparing") {
+          cancel();
+          return;
+        }
+        if (session.state.phase !== "recording") return;
+        if (submit)
+          session.queueSubmission(owner, () => {
+            if (mountedRef.current && latestRef.current.input.ownerKey === owner && ownsRecording())
+              submit();
+          });
+        else void session.stop();
+      },
+    };
+  });
+
   const downloadSetupModel = useStableCallback(async () => {
     if (!prepared || !currentStatus?.supported || !setupModelId || setup.downloading) return;
     const modelId = setupModelId;
@@ -559,11 +594,12 @@ export function useEnvironmentSpeechInput(input: HookInput) {
     freezesEditor: voiceInputBlocksSubmission(state),
     start,
     submitAfterDictation,
+    startHeld,
     stop: useStableCallback(() => (owns && session ? session.stop() : Promise.resolve())),
     cancel: useStableCallback(() => {
       startRequestRef.current += 1;
       setSetup(INITIAL_SETUP);
-      if (owns) session?.cancel();
+      if (session?.ownerKey === latestRef.current.input.ownerKey) session.cancel();
     }),
     skipPostProcessing: useStableCallback(() => {
       if (owns) session?.skipPostProcessing();

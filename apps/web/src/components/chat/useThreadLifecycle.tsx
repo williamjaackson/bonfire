@@ -1,3 +1,4 @@
+import type { DeckThreadOperation } from "../../streamDeck/streamDeckChat";
 import { msg, useGT, useMessages } from "gt-react";
 import { errorDisplayMessage, thrownErrorMessage } from "@t3tools/client-runtime/errors";
 import { m } from "~/i18n/messages";
@@ -28,6 +29,7 @@ import {
   RuntimeMode,
 } from "@t3tools/contracts";
 import {
+  canSnooze,
   effectiveSnoozed,
   isIndefiniteSnooze,
   snoozeWakeLabel,
@@ -200,7 +202,7 @@ export function useThreadLifecycle(input: ThreadLifecycleInput) {
   const messages = useMessages();
   const navigate = useNavigate();
   const router = useRouter();
-  const { settleThread, pinThread, confirmAndUnpinThread } = useThreadActions();
+  const { settleThread, pinThread, confirmAndUnpinThread, snoozeThread } = useThreadActions();
   const canWriteSourceControl = useEnvironmentScope(environmentId, AuthSourceControlWriteScope);
   const canTriageThread = !useEnvironmentScopeDenied(environmentId, AuthOrchestrationOperateScope);
   const switchGitRef = useAtomCommand(vcsEnvironment.switchRef, { reportFailure: false });
@@ -716,6 +718,34 @@ export function useThreadLifecycle(input: ThreadLifecycleInput) {
         }),
       );
     };
+  const deckOperations: DeckThreadOperation[] = [];
+  if (activeThreadShell && serverConfigLoaded && canTriageThread && !activeThreadSettled) {
+    deckOperations.push("settle");
+    if (canOperateThread) deckOperations.push(activeThreadPinned ? "unpin" : "pin");
+    if (canSnooze(activeThreadShell, { now: snoozeNow })) deckOperations.push("snooze");
+  }
+  const performDeckOperation = useStableCallback(
+    async (choice: Exclude<DeckThreadOperation, "snooze"> | { snoozedUntil: string }) => {
+      const operation = typeof choice === "string" ? choice : "snooze";
+      if (!activeThreadRef || !deckOperations.includes(operation)) return;
+      const result = await (typeof choice !== "string"
+        ? snoozeThread(activeThreadRef, choice.snoozedUntil)
+        : choice === "settle"
+          ? settleThread(activeThreadRef)
+          : operation === "pin"
+            ? pinThread(activeThreadRef)
+            : confirmAndUnpinThread(activeThreadRef));
+      toastThreadActionFailure(
+        operation === "settle"
+          ? m(msg("Failed to settle thread"))
+          : operation === "snooze"
+            ? m(msg("Failed to snooze thread"))
+            : operation === "pin"
+              ? m(msg("Failed to pin thread"))
+              : m(msg("Failed to unpin thread")),
+      )(result);
+    },
+  );
   const shortcuts = {
     "thread.settle": ({ event }) => {
       if (document.querySelector(TYPE_TO_FOCUS_FLOATING_LAYER_SELECTOR) !== null) return false;
@@ -765,6 +795,8 @@ export function useThreadLifecycle(input: ThreadLifecycleInput) {
     },
   } satisfies ChatShortcutCommands;
   return {
+    deckOperations,
+    performDeckOperation,
     shortcuts,
     acknowledgeActiveThreadWoke,
     activeBranchMismatchKey,

@@ -35,6 +35,7 @@ import {
   emptyOptimisticUserMessages,
   reconcileOptimisticUserMessages,
 } from "./chat/optimisticUserMessages";
+import { deckRevert, deckThreadActions } from "../streamDeck/streamDeckChat";
 import { useTimelineRewind } from "./chat/useTimelineRewind";
 import { useThreadLifecycle } from "./chat/useThreadLifecycle";
 import { useRightPanelActions } from "./chat/useRightPanelActions";
@@ -184,6 +185,7 @@ import { composerRequiresModifier } from "../composer-logic";
 import {
   deriveTimelineEntriesFromVisibleTurnItems,
   derivePhase,
+  deriveRevertTurnCountByUserMessageId,
   deriveActiveWorkStartedAt,
   deriveCanInterruptRunningThread,
   findLatestTaskList,
@@ -2765,6 +2767,8 @@ export default function ChatView(props: ChatViewProps) {
     showBranchMismatchBanner,
     threadStatusLine,
     shortcuts: threadLifecycleShortcuts,
+    deckOperations,
+    performDeckOperation,
   } = useThreadLifecycle({
     environmentId,
     routeThreadKey,
@@ -3277,6 +3281,78 @@ export default function ChatView(props: ChatViewProps) {
       composerDraftTarget,
       setThreadError,
     });
+  const deckEnabled = useClientSettings((settings) => settings.streamDeck.enabled);
+  const deckThreadKey =
+    deckEnabled &&
+    !embedded &&
+    !backgroundThread &&
+    isServerThread &&
+    displayedTimelineKey === routeThreadKey
+      ? activeThreadKey
+      : null;
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- exposes the visible thread's triage actions to the hardware
+  useLayoutEffect(() => {
+    if (!deckThreadKey) return;
+    return deckThreadActions.register({
+      threadKey: deckThreadKey,
+      operations: deckOperations,
+      perform: performDeckOperation,
+    });
+  }, [deckThreadKey, deckOperations, performDeckOperation]);
+  const canRevertFromDeck =
+    deckEnabled &&
+    !embedded &&
+    !backgroundThread &&
+    isServerThread &&
+    displayedTimelineKey === routeThreadKey &&
+    supportsConversationRollback &&
+    canOperateThread &&
+    !threadDetailLoading &&
+    !activeEnvironmentUnavailable &&
+    !isWorking &&
+    !isSendBusy &&
+    !isRevertingCheckpoint;
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- exposes the visible chat's latest rewindable step to its Stream Deck
+  useLayoutEffect(() => {
+    if (!canRevertFromDeck) return;
+    const last = timelineMessages.findLast(
+      (message) =>
+        message.role === "user" &&
+        (message.inputIntent === "turn_start" || message.inputIntent === "queued_turn"),
+    );
+    if (!last) return;
+    const targets = deriveRevertTurnCountByUserMessageId({
+      timelineEntries,
+      checkpoints: turnDiffSummaries,
+      historyGaps: serverThreadHistory.gaps,
+      availableRevertTurnCounts,
+      threadStartCheckpointAvailable,
+      unsettledRunId:
+        activeRunningTurnId ?? (latestRunSettled ? null : (activeActivityRun?.runId ?? null)),
+    });
+    const turnCount = targets.get(last.id);
+    if (turnCount === undefined) return;
+    return deckRevert.register({
+      threadKey: routeThreadKey,
+      messageId: last.id,
+      turnCount,
+      confirm: () => onConfirmRevertStable(turnCount, last.id, false),
+    });
+  }, [
+    canRevertFromDeck,
+    timelineMessages,
+    timelineEntries,
+    turnDiffSummaries,
+    serverThreadHistory.gaps,
+    availableRevertTurnCounts,
+    threadStartCheckpointAvailable,
+    activeRunningTurnId,
+    latestRunSettled,
+    activeActivityRun,
+    routeThreadKey,
+    onConfirmRevertStable,
+  ]);
+
   const onCompactContext = () => {
     if (compactDisabled) return;
     void sendStandaloneCommand("/compact", gt`Failed to compact context.`);

@@ -1,5 +1,5 @@
 import type { EnvironmentId } from "@t3tools/contracts";
-import type { TimestampFormat } from "@t3tools/contracts/settings";
+import { DEFAULT_SNOOZE_PRESETS, type TimestampFormat } from "@t3tools/contracts/settings";
 import { msg } from "gt-react";
 import {
   pickSnoozePreset as pickSharedSnoozePreset,
@@ -23,8 +23,13 @@ export function resolveSnoozePresets(
   timestampFormat: TimestampFormat,
   environmentId: EnvironmentId,
   resolve: MessageResolver = m,
+  includeOneHour = false,
 ): ReadonlyArray<SnoozePreset> {
-  return resolveSharedSnoozePresets(now, snoozeOptions(timestampFormat, environmentId), resolve);
+  return resolveSharedSnoozePresets(
+    now,
+    snoozeOptions(timestampFormat, environmentId, includeOneHour),
+    resolve,
+  );
 }
 
 /** A shown menu choice as picked; see the shared `pickSnoozePreset`. */
@@ -34,12 +39,13 @@ export function pickSnoozePreset(
   timestampFormat: TimestampFormat,
   environmentId: EnvironmentId,
   resolve: MessageResolver = m,
+  includeOneHour = false,
 ): SnoozePreset | undefined {
   const picked = pickSharedSnoozePreset({
     shown,
     id,
     now: new Date(),
-    ...snoozeOptions(timestampFormat, environmentId),
+    ...snoozeOptions(timestampFormat, environmentId, includeOneHour),
     resolve,
   });
   if (!picked) {
@@ -52,11 +58,18 @@ export function pickSnoozePreset(
   return picked;
 }
 
-function snoozeOptions(timestampFormat: TimestampFormat, environmentId: EnvironmentId) {
+function snoozeOptions(
+  timestampFormat: TimestampFormat,
+  environmentId: EnvironmentId,
+  includeOneHour: boolean,
+) {
   const locale = getFormattingLocale();
-  const presets = appAtomRegistry.get(
+  const configured = appAtomRegistry.get(
     serverEnvironment.settingsValueAtom(environmentId),
   )?.snoozePresets;
+  const presets = includeOneHour
+    ? [{ kind: "after" as const, minutes: 60 }, ...(configured ?? DEFAULT_SNOOZE_PRESETS)]
+    : configured;
   return {
     ...(presets ? { presets } : {}),
     formatTime: (date: Date) => formatShortTimestamp(date.toISOString(), timestampFormat, locale),

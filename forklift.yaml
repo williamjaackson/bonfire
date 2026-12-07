@@ -176,6 +176,8 @@ verify:
   - pnpm install --frozen-lockfile
   - name: typecheck
     run: pnpm tc
+  - name: stream-deck
+    run: pnpm --dir apps/web exec vp test run src/streamDeck/streamDeckFaces.test.ts
 
 # Resolves conflicts the rules above cannot. Merges it touches always go
 # through a pull request. This is Forklift's built-in `claude` command with the
@@ -230,3 +232,11 @@ notes: |
   Bonfire must keep saying it is unofficial. Keep the attribution in README.md,
   in docs/user/faq.md, and in Settings → About on web and mobile, where the
   notice takes upstream's name from UPSTREAM_APP_NAME.
+
+  Bonfire's Stream Deck integration is opt-in. When upstream changes the
+  composer or thread lifecycle, reconnect the deck to the visible chat's
+  current handlers and permission checks. Clear during dictation discards
+  the recording. Each graph key owns its metric and period.
+  Keep the Stream Deck settings route in the generated web route tree.
+  In Electron, compose any new device permission handlers with the existing
+  Elgato HID grant for trusted Bonfire app URLs.

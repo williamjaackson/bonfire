@@ -311,6 +311,42 @@ function Probe(props: {
   ) : null;
 }
 
+it.each(["release", "cancel"] as const)(
+  "a held microphone submits only a committed transcript on %s",
+  async (action) => {
+    setup({ destination: "env-a" });
+    mocks.draft = "Existing draft";
+    await using _screen = await render(<Probe />);
+    const submit = vi.fn();
+    const hold = mocks.voice.startHeld(submit);
+    await vi.waitFor(() => expect(mocks.voice.state.phase).toBe("recording"));
+    if (action === "cancel") hold?.cancel();
+    hold?.release();
+    await vi.waitFor(() => expect(mocks.voice.state.phase).toBe("idle"));
+    if (action === "release") {
+      expect(mocks.committed).toHaveBeenCalledExactlyOnceWith(
+        "Existing draft dictated",
+        expect.anything(),
+      );
+      expect(submit).toHaveBeenCalledTimes(1);
+    } else {
+      expect(mocks.committed).not.toHaveBeenCalled();
+      expect(submit).not.toHaveBeenCalled();
+    }
+  },
+);
+
+it("releasing while the microphone is preparing leaves the existing draft unsent", async () => {
+  setup({ destination: "env-a" });
+  mocks.draft = "Existing draft";
+  await using _screen = await render(<Probe />);
+  const submit = vi.fn();
+  await act(async () => mocks.voice.startHeld(submit)?.release());
+  expect(mocks.voice.state.phase).toBe("idle");
+  expect(mocks.committed).not.toHaveBeenCalled();
+  expect(submit).not.toHaveBeenCalled();
+});
+
 function expectNoAudioSent() {
   expect(mocks.platforms).toEqual([]);
   expect(mocks.microphoneRequests).toEqual([]);

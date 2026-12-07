@@ -52,6 +52,11 @@ const BUNDLED_LOGO_COLOR_BY_PROVIDER: Partial<Record<ProviderDriverKind, string>
   [ProviderDriverKind.make("antigravity")]: "#5b87bf",
 };
 
+/** The logo this app ships for a provider that brings none of its own, for drawing outside React. */
+export function bundledProviderIcon(driverKind: ProviderDriverKind): Icon | null {
+  return PROVIDER_ICON_BY_PROVIDER[driverKind] ?? null;
+}
+
 /** The logo's own color, or null for logos that swap between black and white per theme. */
 export function providerLogoColor(driverKind: ProviderDriverKind): string | null {
   const fill = providerClients.get(driverKind)?.icon?.fill;
