@@ -271,10 +271,10 @@
     ["reason"],
     " Du kan fortfarande använda den strömmade webbläsaren för den här fliken."
   ],
-  "dfeb121b3d5b58c6": ["Uppdatera Bonfire på ", ["environment"]],
+  "89a4f0df8b7e7c36": ["Uppdatera Bonfire på ", ["environment"]],
   "75468727bc97f171": ["Inte ansluten till ", ["environment"]],
   "ef0966762e0bc8a2": ["Kan inte nå ", ["host"]],
-  "af5b12bdf2165f3d": [
+  "e18ea4de05f18b59": [
     ["environment"],
     " kör en version av Bonfire som inte kan öppna sina localhost-sidor på den här enheten. Uppdatera den där och försök sedan igen."
   ],
@@ -333,13 +333,13 @@
       }
     ]
   ],
-  "dc169b011b0738a6": [
+  "2512c828a12aca04": [
     ["device"],
     " anslöt via ",
     ["product"],
     ". Om det inte var du, ta bort den under Inställningar → Åtkomst i Bonfire på den datorn."
   ],
-  "c8b9648b261cadc6": [
+  "efb0878505eb543e": [
     [
       "count",
       "plural",
@@ -352,13 +352,13 @@
     ["product"],
     ". Om det inte var du, ta bort dem under Inställningar → Åtkomst i Bonfire på den datorn."
   ],
-  "264a434905bff2fe": [
+  "2c6627ebe8b90950": [
     ["device"],
     " anslöt via ",
     ["product"],
     ". Om det inte var du, ta bort den under Inställningar → Åtkomst i Bonfire på varje dator."
   ],
-  "6d9f3fb9c7f97392": [
+  "35c19fffeb50d7ad": [
     [
       "count",
       "plural",
@@ -613,7 +613,7 @@
   "20de429f218cecde": [["name"], " är överbelastad"],
   "cc68f10e6c5a1150": "Agenterna väntar hela tiden medan systemet frigör minne och kan sluta svara. Att stoppa den största agenten hjälper resten.",
   "86bfd4007360f1b2": "Agenterna misslyckas när disken är full. Ta bort worktrees du inte längre behöver.",
-  "54088d2b7b56b87b": [
+  "1b2b6ffdfd781961": [
     ["free"],
     " kvar där Bonfire sparar sina data och worktrees. Agenterna misslyckas när det är fullt. Ta bort worktrees du inte längre behöver."
   ],
@@ -865,7 +865,7 @@
   "06f372b474ad4cc7": "Miljön är offline",
   "d499607681259951": "Anslut igen för att läsa in ärenden.",
   "9d4dd7d1d3c2c1bf": "Ärenden är inte tillgängliga",
-  "129754340233135d": "Uppdatera miljöns Bonfire-server för att bläddra bland ärenden.",
+  "8c961e65363f40bf": "Uppdatera miljöns Bonfire-server för att bläddra bland ärenden.",
   "a20baba0c6f9c47f": "Anslut en miljö",
   "6302509a41c43566": "Lägg till en miljö i Inställningar för att bläddra bland dess ärenden.",
   "ee07a37a7d4fa36f": "Nästa sida misslyckades.",
@@ -2294,7 +2294,7 @@
   "4453bd64f3953ed4": ["Konfigurationsmapp, t.ex. ", ["path"]],
   "200b118f02777c45": "Lägg till",
   "a7ddc2e3231f2462": "Uppdatera miljöer",
-  "b7a9f45c51f95881": ["Logga in på ditt Bonfire-konto för att konfigurera ", ["product"], "."],
+  "7ae322c53183a4a3": ["Logga in på ditt Bonfire-konto för att konfigurera ", ["product"], "."],
   "ec88a8212d95fe67": "Visa inte det här igen",
   "f340e3b7ed882d90": [
     "Den finns kvar på ditt ",
@@ -2384,17 +2384,17 @@
   "27c4ea0622dd8d08": "Inga miljöer anslutna än.",
   "20fb17df3ae85930": "Tryck på + för att lägga till en.",
   "30744965b7824336": "Av",
-  "a0027242afc82925": "Agenter skickar ingen återkoppling till Bonfire-teamet.",
+  "1b91f5a995c27027": "Agenter skickar ingen återkoppling till Bonfire-teamet.",
   "67b629d0f2dcabdb": "När jag ber om det",
   "0c642bfe7530bfda": "När du ber om det visas en kort rapport som du kan godkänna och skicka.",
   "7649181bd2173f19": "Automatisk",
-  "1c3550ca6f3e631a": "Agenter rapporterar även problem med Bonfire som de själva stöter på.",
+  "4a8c19ea712be0c6": "Agenter rapporterar även problem med Bonfire som de själva stöter på.",
   "7f4410b72f4ab572": ["Beta: ", ["feature"]],
   "1c1929d5704758d3": "Länkade miljöer",
   "c7bf5f50c9f01bd4": "Låt agenter på en dator arbeta på dina andra datorer, och deras på den. Aktivera det på varje dator. När det är av startar inget nytt via en länk; pågående uppgifter slutförs.",
   "eaa192350a5a77de": "Snabb utcheckning av worktree",
-  "852caba091be79ab": "På en Mac klonas nya worktrees från en utcheckning som cachas i Bonfire-hemmappen i stället för att varje fil skrivs. Använder Gits vanliga utcheckning när det inte går. Om du stänger av det tas cachen bort.",
-  "6bcab932555ed08c": "Rapporter skickas till Bonfire-teamet. En rapport du ber om visas för dig först i ett kort med en översikt över de senaste omgångarna. Slå på Ta med konversationen där för att lägga till meddelandena från de omgångar rapporten gäller.",
+  "83f568c105db6eb4": "På en Mac klonas nya worktrees från en utcheckning som cachas i Bonfire-hemmappen i stället för att varje fil skrivs. Använder Gits vanliga utcheckning när det inte går. Om du stänger av det tas cachen bort.",
+  "e14bb78a36eee671": "Rapporter skickas till Bonfire-teamet. En rapport du ber om visas för dig först i ett kort med en översikt över de senaste omgångarna. Slå på Ta med konversationen där för att lägga till meddelandena från de omgångar rapporten gäller.",
   "e16a9dad2a2b646f": "Anslut en miljö för att prova dess betafunktioner.",
   "115808deb6cce3ae": "Beta: återkoppling från agenter",
   "0679c5c182b11ff5": ["Beta: återkoppling från agenter · ", ["label"]],
@@ -2828,7 +2828,7 @@
   "ed2b58aa84b4ca1c": "Håll vaken medan agenter arbetar",
   "6422aaf10e826a7a": "Hindra datorn från att gå i viloläge medan agenter arbetar. Att stänga locket på en bärbar dator försätter den ändå i viloläge.",
   "b35682794f0edef1": "Anslutningar",
-  "e629567149ce1724": "Bonfire-konto",
+  "d77952e8ed8eb3a8": "Bonfire-konto",
   "d29aa6295b2ed960": "logga in",
   "15368ca423bc9cd5": "logga ut",
   "d84e696bb1658803": "inloggning",
@@ -3408,8 +3408,8 @@
   "334d39ccc4da3883": "Ange värden säkert",
   "60bdf5a1798475b3": "Ange säkert",
   "11635de46626cc0f": "Avböj",
-  "40a7e6fe2f6fce24": "Återkoppling till Bonfire-teamet",
-  "04c01f2b2fd9f85e": "Skicka den här rapporten till Bonfire-teamet?",
+  "54d5c72fe57bdafd": "Återkoppling till Bonfire-teamet",
+  "afaa00dc37c1bf83": "Skicka den här rapporten till Bonfire-teamet?",
   "b8cf226928423636": "Det här är allt som lämnar din dator. Inget skickas förrän du trycker på Skicka.",
   "840a2c62208b6191": "Ta med konversationen",
   "3edaf4f782a485b3": "Bara den som kan köra agenter på den här datorn kan skicka eller avböja rapporten.",
@@ -3588,7 +3588,7 @@
   "6d49600afc9dede2": "Inga meddelanden väntar i kön.",
   "509a461bc24d0107": "Bilagor",
   "7ac271fd763812bc": "Köat meddelande",
-  "202218c66cf95127": "Skickat av Bonfire",
+  "6bd982f87bb1f7a5": "Skickat av Bonfire",
   "79dc8f0e03d92a29": "Redigeras",
   "a4a5a4c55a65e00d": ["Åtgärder för köat meddelande ", ["number"]],
   "30acc752519ca54c": "Skicka nu",
@@ -13388,6 +13388,13 @@
   "9c628cb3fde9da73": "Videor över 50 MB kan inte delas direkt. Spara den på enheten i stället eller dela en tillfällig länk (mottagarna måste kunna nå den här servern).",
   "c8e72948aaef7156": "Sparad",
   "d7607321ec3bd1a8": "Spara",
+  "5963543c7c6a2c47": "Haptik",
+  "b5db608b982cf547": "Haptik vid strömning",
+  "83b0225b2d79b155": "Vibrera medan svar strömmas in.",
+  "d10ff70f121a7296": "haptik",
+  "b81bb062c27f461b": "haptik vid strömning",
+  "a1c25237e923958d": "vibration",
+  "0a118e17be80ac33": "vibrera",
   "f86e7e678621647e": "Det gick inte att lägga till datorn",
   "8b883c038d6b98a6": "Det gick inte att avvisa datorn",
   "c8b8bfa02ce2575d": "Datorer som väntar på att ansluta",
@@ -13513,7 +13520,7 @@
   "06159fe223ae0433": "Hoppa över kodblock",
   "95be9183d2878d55": "Stoppa förhandsvisningen",
   "92d17671e6a4dff8": "Spela upp förhandsvisning",
-  "184c28e16922152d": "Det här är Bonfire. Agentens svar är redo att läsas upp.",
+  "8310d8286aa2d306": "Det här är Bonfire. Agentens svar är redo att läsas upp.",
   "8ed56457c94b3078": "Körs på den valda miljön, så svar läses upp utan att lämna den.",
   "635dac88b4f0e978": ["Avbryt nedladdningen av ", ["name"]],
   "f3df412f1662e110": [["percent"], " % nedladdat"],
@@ -13554,64 +13561,192 @@
   ],
   "172bd168010e1783": "Ingen talmodell matchar.",
   "15cf1e5f6faf65ee": "Ingen röst matchar.",
-  "54d5c72fe57bdafd": "Återkoppling till Bonfire-teamet",
-  "89a4f0df8b7e7c36": ["Uppdatera Bonfire på ", ["environment"]],
-  "e18ea4de05f18b59": [
-    ["environment"],
-    " kör en version av Bonfire som inte kan öppna sina localhost-sidor på den här enheten. Uppdatera den där och försök sedan igen."
-  ],
-  "7ae322c53183a4a3": ["Logga in på ditt Bonfire-konto för att konfigurera ", ["product"], "."],
-  "2512c828a12aca04": [
-    ["device"],
-    " anslöt via ",
-    ["product"],
-    ". Om det inte var du, ta bort den under Inställningar → Åtkomst i Bonfire på den datorn."
-  ],
-  "efb0878505eb543e": [
+  "2a2fa55f8a6965af": "Målbeskrivning",
+  "a49ef781dc54ea85": "Kopiera mål",
+  "8a4854e7c82b6069": "Visar målbeskrivning och användning",
+  "48be2e3b88eaa9d1": "Markera",
+  "eef86042b35e9374": "Markera trådar",
+  "e881e0167d419c25": [["title"], " (markerad)"],
+  "d94129ffe0e9924e": [["title"], " (inte markerad)"],
+  "4155b76a259950e4": ["Markera som klar (", ["count"], ")"],
+  "6b3182e820b112bf": ["Markera som ej klar (", ["count"], ")"],
+  "9880288bddc83b5a": ["Arkivera (", ["count"], ")"],
+  "09c559484f1464e3": ["Snooza (", ["count"], ")"],
+  "28fac855eaafbc19": ["Väck (", ["count"], ")"],
+  "cf2eb95127c7b368": ["Fäst (", ["count"], ")"],
+  "b94750dcbef2bb4d": ["Lossa (", ["count"], ")"],
+  "d5c00487eb087c4c": ["Generera om titlar (", ["count"], ")"],
+  "d16419640330f989": "Generera om titlar",
+  "0dd9c50df357f591": ["Markera som oläst (", ["count"], ")"],
+  "fc5b2a4b55f5fcc0": ["Ta bort (", ["count"], ")"],
+  "8738fbeb3a1cf5db": [
     [
       "count",
       "plural",
       {
-        "one": [["count"], " enhet"],
-        "other": [["count"], " enheter"]
+        "one": [["count"], " markerad"],
+        "other": [["count"], " markerade"]
       }
-    ],
-    " anslöt via ",
-    ["product"],
-    ". Om det inte var du, ta bort dem under Inställningar → Åtkomst i Bonfire på den datorn."
+    ]
   ],
-  "2c6627ebe8b90950": [
-    ["device"],
-    " connected through ",
-    ["product"],
-    ". If this was not you, remove it in Settings → Access in Bonfire on each computer."
-  ],
-  "35c19fffeb50d7ad": [
+  "80573729671bc914": "Avbryt markering",
+  "f47d10ffa0b3695e": [
     [
       "count",
       "plural",
       {
-        "one": [["count"], " device"],
-        "other": [["count"], " devices"]
+        "one": ["Kunde inte markera ", ["count"], " tråd som klar"],
+        "other": ["Kunde inte markera ", ["count"], " trådar som klara"]
       }
-    ],
-    " connected through ",
-    ["product"],
-    ". If this was not you, remove them in Settings → Access in Bonfire on each computer."
+    ]
   ],
-  "1b2b6ffdfd781961": [
-    ["free"],
-    " kvar där Bonfire sparar sina data och worktrees. Agenterna misslyckas när det är fullt. Ta bort worktrees du inte längre behöver."
+  "039627a71a320b43": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Kunde inte markera ", ["count"], " tråd som ej klar"],
+        "other": ["Kunde inte markera ", ["count"], " trådar som ej klara"]
+      }
+    ]
   ],
-  "8c961e65363f40bf": "Uppdatera miljöns Bonfire-server för att bläddra bland ärenden.",
+  "0d201fedf15c35be": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Kunde inte snooza ", ["count"], " tråd"],
+        "other": ["Kunde inte snooza ", ["count"], " trådar"]
+      }
+    ]
+  ],
+  "767a48d6d8f93ee5": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Kunde inte väcka ", ["count"], " tråd"],
+        "other": ["Kunde inte väcka ", ["count"], " trådar"]
+      }
+    ]
+  ],
+  "589c51f650ba0b4d": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Kunde inte fästa ", ["count"], " tråd"],
+        "other": ["Kunde inte fästa ", ["count"], " trådar"]
+      }
+    ]
+  ],
+  "0ed2ab439be022b6": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Kunde inte lossa ", ["count"], " tråd"],
+        "other": ["Kunde inte lossa ", ["count"], " trådar"]
+      }
+    ]
+  ],
+  "a7d31a790bc73175": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Kunde inte generera om ", ["count"], " titel"],
+        "other": ["Kunde inte generera om ", ["count"], " titlar"]
+      }
+    ]
+  ],
+  "892bb98d33e1ccf2": "Tråden kunde inte markeras som oläst.",
+  "4c0c891c91aca1dd": "Kunde inte markera tråden som oläst",
+  "a34a4a636f193311": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Kunde inte markera ", ["count"], " tråd som oläst"],
+        "other": ["Kunde inte markera ", ["count"], " trådar som olästa"]
+      }
+    ]
+  ],
+  "34967004640915a5": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Kunde inte arkivera ", ["count"], " tråd"],
+        "other": ["Kunde inte arkivera ", ["count"], " trådar"]
+      }
+    ]
+  ],
+  "67b15904fced4288": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Ta bort ", ["count"], " tråd?"],
+        "other": ["Ta bort ", ["count"], " trådar?"]
+      }
+    ]
+  ],
+  "46d17a7af9b7dd41": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Denna ", ["count"], " tråd tas bort permanent, inklusive terminalhistoriken."],
+        "other": ["Dessa ", ["count"], " trådar tas bort permanent, inklusive terminalhistoriken."]
+      }
+    ]
+  ],
+  "5fb8231d1d42c797": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Kunde inte ta bort ", ["count"], " tråd"],
+        "other": ["Kunde inte ta bort ", ["count"], " trådar"]
+      }
+    ]
+  ],
+  "2e7823c3a1ea0564": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Markerade ", ["count"], " tråd som klar"],
+        "other": ["Markerade ", ["count"], " trådar som klara"]
+      }
+    ]
+  ],
+  "665b0fefb5dad10b": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Snoozade ", ["count"], " tråd"],
+        "other": ["Snoozade ", ["count"], " trådar"]
+      }
+    ]
+  ],
+  "30592e2c1fb19357": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Lossade ", ["count"], " tråd"],
+        "other": ["Lossade ", ["count"], " trådar"]
+      }
+    ]
+  ],
+  "aee6ee218f9a6d73": "Avmarkerar denna tråd.",
+  "7e2ae05570ad9a39": "Markerar denna tråd.",
   "4d78fe6980570b41": [
     "Bonfire är en inofficiell fork baserad på källkoden till ",
     ["upstream"],
     ". Den är inte ansluten till eller godkänd av T3 Tools, Inc."
-  ],
-  "d77952e8ed8eb3a8": "Bonfire-konto",
-  "83f568c105db6eb4": "På en Mac klonas nya worktrees från en utcheckning som cachas i Bonfire-hemmappen i stället för att varje fil skrivs. Använder Gits vanliga utcheckning när det inte går. Om du stänger av det tas cachen bort.",
-  "1b91f5a995c27027": "Agenter skickar ingen återkoppling till Bonfire-teamet.",
-  "4a8c19ea712be0c6": "Agenter rapporterar även problem med Bonfire som de själva stöter på.",
-  "6bd982f87bb1f7a5": "Skickat av Bonfire"
+  ]
 }
