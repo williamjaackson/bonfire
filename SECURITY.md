@@ -98,6 +98,9 @@ revocation and ceilings hold, not what a full-scope session can do once issued.
   the environment it was rendered in, when it is made where the product says
   none is made, or when the app does for the content what the content could
   not do from where it runs (see 7 and 8).
+- Vault encryption protects the vault file alone. Its key belongs to the same server OS account.
+  Manual use and project grants govern Bonfire’s tools. They cannot isolate a secret from someone
+  who can read both files, including through `filesystem:read`.
 - A full-access agent can do whatever the user can. Prompt injection that stays
   within the agent's mode is the provider's concern; one that lets it act above
   that mode is in scope (see 3).

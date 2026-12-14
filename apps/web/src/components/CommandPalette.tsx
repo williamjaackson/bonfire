@@ -67,6 +67,7 @@ import {
   BotIcon,
   BugIcon,
   ChartNoAxesColumnIcon,
+  KeyRoundIcon,
   CheckIcon,
   ChevronRightIcon,
   CornerLeftUpIcon,
@@ -2063,6 +2064,18 @@ function OpenCommandPaletteDialog(props: {
       },
     });
   }
+
+  actionItems.push({
+    kind: "action",
+    value: "action:vault",
+    searchTerms: ["vault", "passwords", "secrets", "credentials", "API keys"],
+    title: gt`Open vault`,
+    icon: <KeyRoundIcon className={ITEM_ICON_CLASS} />,
+    shortcutCommand: "vault.open",
+    run: async () => {
+      await navigate({ to: "/vault" });
+    },
+  });
 
   actionItems.push({
     kind: "action",

@@ -14211,5 +14211,12 @@
     "Bonfire es una bifurcación no oficial basada en el código fuente de ",
     ["upstream"],
     ". No está afiliado a T3 Tools, Inc. ni cuenta con su respaldo."
-  ]
+  ],
+  "b3503a49864a6451": "No se pudieron cargar los secretos guardados.",
+  "b20423284940fd60": "No hay secretos guardados",
+  "18fbdeb73a8747ba": "Usar secreto guardado",
+  "3cc556377d6373fb": "Guardar para más adelante",
+  "042b498c58dc4402": "Bóveda",
+  "f654b0be2a5d3d11": "Se accedió a los secretos del proyecto",
+  "99c1805142c422c3": "Se intentó acceder a los secretos del proyecto"
 }

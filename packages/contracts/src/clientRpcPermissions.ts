@@ -33,6 +33,9 @@ export const CLIENT_GUARDED_RPC_SCOPES = {
   // Restarts the server, as an update does.
   [WS_METHODS.serverReclaimDatabaseSpace]: AuthEnvironmentMaintainScope,
   [WS_METHODS.serverCheckOtlpEndpoint]: AuthSettingsWriteScope,
+  [WS_METHODS.vaultList]: AuthProvidersManageScope,
+  [WS_METHODS.vaultMutate]: AuthProvidersManageScope,
+  [WS_METHODS.vaultReveal]: AuthProvidersManageScope,
   [WS_METHODS.serverCheckSecretSource]: AuthSettingsWriteScope,
   // Listing models spends the stored API key, so only those who can choose a model may.
   [WS_METHODS.serverListTextGeneratorModels]: AuthSettingsWriteScope,
@@ -144,6 +147,13 @@ export function clientRpcRequiredScopes(
   }
   if (method === WS_METHODS.guestShareCreate) {
     return [AuthAccessWriteScope, AuthOrchestrationReadScope];
+  }
+  if (
+    method === WS_METHODS.vaultList ||
+    method === WS_METHODS.vaultMutate ||
+    method === WS_METHODS.vaultReveal
+  ) {
+    return [AuthProvidersManageScope, AuthSettingsWriteScope, AuthAccessWriteScope];
   }
   // Checking a secret source resolves a caller-named reference and applies it to providers.
   if (method === WS_METHODS.serverCheckSecretSource) {

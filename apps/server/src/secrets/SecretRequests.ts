@@ -8,6 +8,8 @@ import {
   SecretRequestError,
   type OrchestrationV2TurnItem,
   type ProjectId,
+  type ProjectSecretsInput,
+  type ProjectSecretsResult,
   type SecretReference,
   type SecretRequestAnswerInput,
   type ThreadId,
@@ -27,6 +29,7 @@ import * as Schedule from "effect/Schedule";
 import * as Schema from "effect/Schema";
 import * as Semaphore from "effect/Semaphore";
 
+import * as SecretVault from "./SecretVault.ts";
 import * as ServerSecretStore from "../auth/ServerSecretStore.ts";
 import * as Metrics from "../observability/Metrics.ts";
 import * as ThreadManagementService from "../orchestration-v2/ThreadManagementService.ts";
@@ -39,7 +42,15 @@ const STORE_NAME_PATTERN = /^(secret-request-[0-9a-f]{32})\.bin$/;
 const FILE_NAME_PATTERN = /^[0-9a-f]{32}(\.partial)?$/;
 
 const StoredSecret = Schema.fromJsonString(
-  Schema.Struct({ projectId: Schema.String, value: Schema.String, savedAt: Schema.Number }),
+  Schema.Union([
+    Schema.Struct({ projectId: Schema.String, value: Schema.String, savedAt: Schema.Number }),
+    Schema.Struct({
+      projectId: Schema.String,
+      vaultId: Schema.String,
+      savedAt: Schema.Number,
+      approvedOnCard: Schema.Boolean,
+    }),
+  ]),
 );
 const encodeStored = Schema.encodeEffect(StoredSecret);
 const decodeStored = Schema.decodeUnknownOption(StoredSecret);
@@ -72,6 +83,15 @@ function answerValues(
 export class SecretRequests extends Context.Service<
   SecretRequests,
   {
+    readonly listVault: SecretVault.SecretVault["Service"]["list"];
+    readonly mutateVault: SecretVault.SecretVault["Service"]["mutate"];
+    readonly revealVault: SecretVault.SecretVault["Service"]["reveal"];
+    readonly projectSecrets: (input: {
+      readonly projectId: ProjectId;
+      readonly threadId: ThreadId;
+      readonly requestId: string;
+      readonly request: ProjectSecretsInput;
+    }) => Effect.Effect<ProjectSecretsResult, SecretRequestError>;
     readonly answer: (input: SecretRequestAnswerInput) => Effect.Effect<void, SecretRequestError>;
     readonly savedRef: (input: {
       readonly threadId: ThreadId;
@@ -101,6 +121,7 @@ export class SecretRequests extends Context.Service<
 >()("t3/secrets/SecretRequests") {}
 
 const make = Effect.gen(function* () {
+  const vault = yield* SecretVault.SecretVault;
   const store = yield* ServerSecretStore.ServerSecretStore;
   const fileSystem = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
@@ -136,6 +157,7 @@ const make = Effect.gen(function* () {
       refFor(threadId, item.id, field).pipe(Effect.flatMap((ref) => removeLogged(storeName(ref)))),
     );
 
+  const vaultFailure = () => new SecretRequestError({ reason: "vault_failed" });
   const readReference = Effect.fn("SecretRequests.readReference")(function* (
     reference: SecretReference,
   ) {
@@ -149,6 +171,40 @@ const make = Effect.gen(function* () {
       });
     }
     return value;
+  });
+
+  const prepareAnswer = Effect.fn("SecretRequests.prepareAnswer")(function* (
+    item: SecretRequestItem,
+    answer: SecretRequestAnswerInput["answer"],
+  ) {
+    if (answer.type === "decline") return undefined;
+    if (answer.type === "vault" && item.fields === undefined) {
+      yield* vault.reveal(answer.id).pipe(Effect.mapError(vaultFailure));
+      return [{ field: undefined, secret: { vaultId: answer.id, approvedOnCard: true } }];
+    }
+    if (answer.type === "reference" && item.fields === undefined) {
+      return [{ field: undefined, secret: { value: yield* readReference(answer.reference) } }];
+    }
+    const values = answerValues(item, answer);
+    if (!values) return yield* new SecretRequestError({ reason: "fields_mismatch" });
+    if (answer.type === "saveForFuture") {
+      const ids = yield* vault
+        .remember(
+          values.map(([field, value], index) => ({
+            name:
+              field === undefined
+                ? item.label
+                : `${item.label} · ${item.fields?.[index]?.label ?? field}`,
+            value,
+          })),
+        )
+        .pipe(Effect.mapError(vaultFailure));
+      return ids.map((vaultId, index) => ({
+        field: values[index]?.[0],
+        secret: { vaultId, approvedOnCard: true },
+      }));
+    }
+    return values.map(([field, value]) => ({ field, secret: { value } }));
   });
 
   // One answer at a time: fields are stored one by one, so two racing answers could otherwise
@@ -180,21 +236,15 @@ const make = Effect.gen(function* () {
     }
     // Create before recording so racing answers cannot overwrite values or show saved before storage.
     // Existing values on pending cards finish earlier saves whose recording failed.
-    const values =
-      input.answer.type === "decline"
-        ? undefined
-        : input.answer.type === "reference" && item.fields === undefined
-          ? [[undefined, yield* readReference(input.answer.reference)] as const]
-          : (answerValues(item, input.answer) ??
-            (yield* new SecretRequestError({ reason: "fields_mismatch" })));
+    const values = yield* prepareAnswer(item, input.answer);
     if (values !== undefined) {
       const savedAt = yield* Clock.currentTimeMillis;
       // Cleared when interrupted too, or a retry would keep these values beside its own.
-      yield* Effect.forEach(values, ([field, value]) =>
+      yield* Effect.forEach(values, ({ field, secret }) =>
         Effect.gen(function* () {
           const encoded = yield* encodeStored({
             projectId: records.thread.projectId,
-            value,
+            ...secret,
             savedAt,
           }).pipe(Effect.orDie);
           yield* store
@@ -300,6 +350,11 @@ const make = Effect.gen(function* () {
       yield* removeLogged(storeName(input.ref));
       return yield* new SecretRequestError({ reason: "ref_expired" });
     }
+    if ("vaultId" in decoded.value) {
+      return yield* vault
+        .reveal(decoded.value.vaultId, decoded.value.approvedOnCard ? undefined : input.projectId)
+        .pipe(Effect.mapError(vaultFailure));
+    }
     return decoded.value.value;
   });
 
@@ -398,6 +453,37 @@ const make = Effect.gen(function* () {
     }).pipe(consumeLock.withPermits(1));
   });
 
+  const projectSecrets: SecretRequests["Service"]["projectSecrets"] = Effect.fn(
+    "SecretRequests.projectSecrets",
+  )(function* ({ projectId, threadId, requestId, request }) {
+    if (request.id === undefined) {
+      const entries = yield* vault.list().pipe(Effect.mapError(vaultFailure));
+      return {
+        secrets: entries
+          .filter((entry) => entry.projectId === projectId)
+          .map(({ id, name, hint }) => ({ id, name, hint })),
+      };
+    }
+    const value = yield* vault.reveal(request.id, projectId).pipe(Effect.mapError(vaultFailure));
+    const ref = yield* refFor(threadId, `vault\u0000${requestId}`);
+    if (request.delivery === "file") {
+      if (filesDir === undefined) return yield* new SecretRequestError({ reason: "store_failed" });
+      const file = path.join(filesDir, ref.slice(SECRET_REF_PREFIX.length));
+      yield* writeSecretFile(filesDir, file, value);
+      return { file };
+    }
+    const encoded = yield* encodeStored({
+      projectId,
+      vaultId: request.id,
+      approvedOnCard: false,
+      savedAt: yield* Clock.currentTimeMillis,
+    }).pipe(Effect.orDie);
+    yield* store
+      .create(storeName(ref), new TextEncoder().encode(encoded))
+      .pipe(Effect.mapError(vaultFailure));
+    return { secretRef: ref };
+  });
+
   const sweepExpired = Effect.gen(function* () {
     if (store.directory === undefined) return;
     const now = yield* Clock.currentTimeMillis;
@@ -444,7 +530,17 @@ const make = Effect.gen(function* () {
     Effect.forkScoped,
   );
 
-  return SecretRequests.of({ answer, savedRef, consume, saveToFile, savePasted });
+  return SecretRequests.of({
+    listVault: vault.list,
+    mutateVault: vault.mutate,
+    revealVault: vault.reveal,
+    projectSecrets,
+    answer,
+    savedRef,
+    consume,
+    saveToFile,
+    savePasted,
+  });
 });
 
-export const layer = Layer.effect(SecretRequests, make);
+export const layer = Layer.effect(SecretRequests, make).pipe(Layer.provide(SecretVault.layer));

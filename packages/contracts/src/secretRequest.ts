@@ -1,6 +1,7 @@
 import * as Schema from "effect/Schema";
 
 import { ThreadId, TrimmedNonEmptyString, TurnItemId } from "./baseSchemas.ts";
+import { VaultEntryId, VaultValue } from "./secretVault.ts";
 import { SecretReference } from "./secretReference.ts";
 
 /** The http(s) page a secret card may open, or null for anything else. */
@@ -25,6 +26,12 @@ export const SecretRequestAnswerInput = Schema.Struct({
       type: Schema.Literal("save"),
       values: Schema.Record(Schema.String, TrimmedNonEmptyString),
     }),
+    Schema.Struct({ type: Schema.Literal("saveForFuture"), secret: VaultValue }),
+    Schema.Struct({
+      type: Schema.Literal("saveForFuture"),
+      values: Schema.Record(Schema.String, VaultValue),
+    }),
+    Schema.Struct({ type: Schema.Literal("vault"), id: VaultEntryId }),
     Schema.Struct({ type: Schema.Literal("decline") }),
     /** Read once through a configured secret provider; only servers advertising `secretRequestReferences` accept it. */
     Schema.Struct({ type: Schema.Literal("reference"), reference: SecretReference }),
@@ -49,6 +56,7 @@ const SECRET_REQUEST_FAILURE_MESSAGES = {
   fields_mismatch: "This request asks for different values. Update the app and try again.",
   agent_stopped: "The agent that asked has stopped, so this secret can't be used.",
   store_failed: "Could not store the secret.",
+  vault_failed: "Could not access this saved secret. Check the vault and try again.",
   reference_unreadable: "Could not read the secret from the secret provider.",
   record_failed: "Saved the secret, but could not update the request.",
   invalid_ref: "That secretRef is not valid.",

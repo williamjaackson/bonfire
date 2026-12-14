@@ -1,6 +1,16 @@
 # Secrets
 
-Keep credentials in 1Password instead of storing raw values in Bonfire, and let agents request one-off secrets in a private card instead of chat history.
+You can save passwords and API keys in the vault on a Bonfire server, connect 1Password, or answer a private request once.
+
+## Save and reuse a secret
+
+On web or desktop, open **Vault** beside **Usage**, check the selected server, and choose **Add secret**. Give the secret a name and an optional usage hint, such as “Deploy the staging site.” Keep credentials out of both fields.
+
+- **Manual only** is the default. When an agent asks for one value, choose **Use saved secret**, select the entry, then confirm with **Save securely**.
+- To allow automatic use, edit the entry and choose a project under **Automatic agent access**. In that project, full-access agents in default mode can look up the name and hint and use the secret without asking. This includes eligible scheduled runs. The hint guides the agent but cannot restrict what its commands do.
+- Switch back to **Manual only** or delete the entry to stop future lookups. This cannot recall copies already delivered. Rotate the credential at its source if you need to invalidate those too.
+
+The vault is encrypted with a key on the same server. Anyone with access to that server account can access the vault. Use a server and connection you trust.
 
 > Note: **Settings → Secrets** is in preview and may not appear in every build. In-thread secret request cards from agents work everywhere.
 
@@ -24,4 +34,5 @@ Credential fields in Settings (provider env vars, source control tokens, usage k
 When an agent calls `request_secret`, Bonfire displays a private card in the thread (web, desktop, and mobile) instead of asking you to paste into chat.
 
 - Enter a value (or pick a 1Password reference if configured and permitted) and click **Save securely**, or **Decline**.
+- Check **Save for future use** before submitting typed values to keep them in that server’s vault. Each field becomes a separate manual entry. Leave it unchecked for a one-time answer.
 - Values never appear in conversation history. For Bonfire tools, the secret is passed directly without exposing it to the agent; for shell commands, the card tells you that the value is written to a private temporary file readable by the agent's commands for ~24 hours.

@@ -1422,6 +1422,8 @@ it("requestSecret delivers a fields card as one file per field", async () => {
         } satisfies Partial<ProviderRegistry.ProviderRegistry["Service"]>),
         Layer.mock(ProjectService.ProjectService)({}),
         Layer.mock(SecretRequests.SecretRequests)({
+          projectSecrets: (input) =>
+            Effect.succeed({ secrets: [{ id: "example", name: input.projectId, hint: "" }] }),
           saveToFile: () => Effect.succeed({ files }),
         }),
         Layer.mock(RemoteDelegation.RemoteDelegation)({}),
@@ -1438,6 +1440,13 @@ it("requestSecret delivers a fields card as one file per field", async () => {
 
   await Effect.gen(function* () {
     const service = yield* OrchestratorMcpService.OrchestratorMcpService;
+    expect(yield* service.projectSecrets(makeScope(), {})).toMatchObject({
+      secrets: [{ name: projectId }],
+    });
+    const limited = yield* service
+      .projectSecrets({ ...makeScope(), runtimeModeCeiling: "approval-required" }, {})
+      .pipe(Effect.flip);
+    expect(limited.code).toBe("capability_denied");
     for (const conflicting of [{ delivery: "secretRef" as const }, { value: "pw" }]) {
       const refused = yield* service
         .requestSecret(makeScope(), {

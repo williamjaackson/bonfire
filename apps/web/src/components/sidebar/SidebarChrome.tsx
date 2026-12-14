@@ -1,4 +1,10 @@
-import { ArrowLeftIcon, ArrowRightIcon, ChartNoAxesColumnIcon, SettingsIcon } from "lucide-react";
+import {
+  ArrowLeftIcon,
+  ArrowRightIcon,
+  ChartNoAxesColumnIcon,
+  KeyRoundIcon,
+  SettingsIcon,
+} from "lucide-react";
 import type { ReactNode } from "react";
 import { T, useGT } from "gt-react";
 import { memo } from "react";
@@ -312,6 +318,16 @@ const SidebarUtilityMenu = memo(function SidebarUtilityMenu() {
               icon={<IssueGlyph.issue />}
               label={gt({ context: "sidebar link to the list of issues" })`Issues`}
               onClick={handleIssuesClick}
+            />
+          ) : null}
+          {!hiddenEntries.includes("vault") ? (
+            <SidebarUtilityItem
+              icon={<KeyRoundIcon />}
+              label={gt`Vault`}
+              onClick={() => {
+                closeMobileSidebar();
+                void navigate({ to: "/vault" });
+              }}
             />
           ) : null}
           {!hiddenEntries.includes("usage") ? (
