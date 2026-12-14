@@ -14068,8 +14068,11 @@
   "b3503a49864a6451": "Det gick inte att läsa in sparade hemligheter.",
   "b20423284940fd60": "Inga sparade hemligheter",
   "18fbdeb73a8747ba": "Använd sparad hemlighet",
+  "00554878422402ad": "Åtkomst på hela servern",
+  "7eba6566b46f4e4d": "Automatisk användning låter agenter med full åtkomst på hela servern läsa sparade värden i kommandon utan att fråga.",
+  "d222bb768e37beea": "Tillåt automatisk användning",
   "3cc556377d6373fb": "Spara för framtida bruk",
   "042b498c58dc4402": "Valv",
-  "f654b0be2a5d3d11": "Öppnade projektets hemligheter",
-  "99c1805142c422c3": "Försökte öppna projektets hemligheter"
+  "450c3fd83cf661ef": "Öppnade sparade hemligheter",
+  "fe82da384cd41ad6": "Försökte öppna sparade hemligheter"
 }

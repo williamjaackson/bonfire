@@ -2620,6 +2620,7 @@ export const layerWsRpc = (
           secretReferences: true,
           secretRequestReferences: true,
           secretVault: true,
+          serverWideSecrets: true,
           featureFlags: {
             secretProviders: featureFlags.secretProviders,
             tanstackSource: featureFlags.tanstackSource,

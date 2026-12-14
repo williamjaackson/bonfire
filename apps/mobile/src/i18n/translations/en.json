@@ -13984,8 +13984,11 @@
   "b3503a49864a6451": "Could not load saved secrets.",
   "b20423284940fd60": "No saved secrets",
   "18fbdeb73a8747ba": "Use saved secret",
+  "00554878422402ad": "Server-wide access",
+  "7eba6566b46f4e4d": "Automatic use lets full-access agents anywhere on this server read saved values in commands without asking.",
+  "d222bb768e37beea": "Allow automatic use",
   "3cc556377d6373fb": "Save for future use",
   "042b498c58dc4402": "Vault",
-  "f654b0be2a5d3d11": "Accessed project secrets",
-  "99c1805142c422c3": "Tried to access project secrets"
+  "450c3fd83cf661ef": "Accessed saved secrets",
+  "fe82da384cd41ad6": "Tried to access saved secrets"
 }

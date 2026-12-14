@@ -14215,8 +14215,11 @@
   "b3503a49864a6451": "No se pudieron cargar los secretos guardados.",
   "b20423284940fd60": "No hay secretos guardados",
   "18fbdeb73a8747ba": "Usar secreto guardado",
+  "00554878422402ad": "Acceso en todo el servidor",
+  "7eba6566b46f4e4d": "El uso automático permite que los agentes con acceso completo de todo este servidor lean los valores guardados en comandos sin pedir permiso.",
+  "d222bb768e37beea": "Permitir uso automático",
   "3cc556377d6373fb": "Guardar para más adelante",
   "042b498c58dc4402": "Bóveda",
-  "f654b0be2a5d3d11": "Se accedió a los secretos del proyecto",
-  "99c1805142c422c3": "Se intentó acceder a los secretos del proyecto"
+  "450c3fd83cf661ef": "Accedió a secretos guardados",
+  "fe82da384cd41ad6": "Intentó acceder a secretos guardados"
 }

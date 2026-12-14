@@ -6,6 +6,7 @@ const details = {
   name: TrimmedNonEmptyString.check(Schema.isMaxLength(120)),
   hint: TrimmedString.check(Schema.isMaxLength(500)),
   projectId: Schema.NullOr(ProjectId),
+  serverWide: Schema.optionalKey(Schema.Literal(true)),
 };
 
 export const VaultEntry = Schema.Struct({ id: VaultEntryId, ...details });

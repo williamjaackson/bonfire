@@ -242,7 +242,7 @@ const T3_MCP_TOOLS: Readonly<Record<string, T3McpToolDefinition>> = {
     ["Delete", "Deleting", "Requested deletion of", "a scheduled task"],
     "schedule-delete",
   ),
-  project_secrets: tool(["Access", "Accessing", "Accessed", "project secrets"], "project-secrets"),
+  project_secrets: tool(["Access", "Accessing", "Accessed", "saved secrets"], "project-secrets"),
   request_secret: tool(["Ask for", "Asking for", "Asked for", "a secret"], "secret-request"),
   create_threads: tool(["Create", "Creating", "Created", "Bonfire threads"], "thread-create"),
   t3_thread_start: tool(["Start", "Starting", "Started", "a Bonfire thread"], "thread-create"),

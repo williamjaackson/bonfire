@@ -14252,8 +14252,11 @@
   "b3503a49864a6451": "Gespeicherte Geheimnisse konnten nicht geladen werden.",
   "b20423284940fd60": "Keine gespeicherten Geheimnisse",
   "18fbdeb73a8747ba": "Gespeichertes Geheimnis verwenden",
+  "00554878422402ad": "Serverweiter Zugriff",
+  "7eba6566b46f4e4d": "Bei automatischer Nutzung können Agenten mit Vollzugriff überall auf diesem Server gespeicherte Werte ohne Rückfrage in Befehlen lesen.",
+  "d222bb768e37beea": "Automatische Nutzung erlauben",
   "3cc556377d6373fb": "Für spätere Verwendung speichern",
   "042b498c58dc4402": "Tresor",
-  "f654b0be2a5d3d11": "Auf Projektgeheimnisse zugegriffen",
-  "99c1805142c422c3": "Zugriff auf Projektgeheimnisse versucht"
+  "450c3fd83cf661ef": "Auf gespeicherte Geheimnisse zugegriffen",
+  "fe82da384cd41ad6": "Versucht, auf gespeicherte Geheimnisse zuzugreifen"
 }

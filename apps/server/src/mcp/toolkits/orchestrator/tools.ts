@@ -218,15 +218,16 @@ const DeleteScheduledTaskTool = Tool.make("delete_scheduled_task", {
 
 const ProjectSecretsTool = Tool.make("project_secrets", {
   description:
-    'List names and hints shared with this project. For a matching secret call again with its id for a one-use secretRef, or id and delivery "file" for an owner-only file (24h). Read only inside the intended command. Never print the value. Full-access threads only.',
+    'List vault names and hints for this project and server, even in No Project. Pass a matching id for a one-use secretRef or add delivery "file" for a private file (24h). Read only in the intended command. Never print. Full access only.',
   parameters: ProjectSecretsInput,
   success: ProjectSecretsResult,
   failure: OrchestratorMcpFailure,
   failureMode: "return",
   dependencies,
 })
-  .annotate(Tool.Title, "Use project secrets")
+  .annotate(Tool.Title, "Use saved secrets")
   .annotate(Tool.Destructive, false)
+  .annotate(Tool.Meta, { "anthropic/alwaysLoad": true })
   .annotate(McpSchema.EnabledWhen, McpInvocationContext.hiddenFromOutsideClients);
 
 const RequestSecretTool = Tool.make("request_secret", {

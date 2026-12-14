@@ -580,8 +580,8 @@ export function summarizeT3ToolCalls(
     }
     case "project-secrets":
       label = done
-        ? resolve(msg("Accessed project secrets"))
-        : resolve(msg("Tried to access project secrets"));
+        ? resolve(msg("Accessed saved secrets"))
+        : resolve(msg("Tried to access saved secrets"));
       break;
     case "secret-request": {
       const count = selected.length;

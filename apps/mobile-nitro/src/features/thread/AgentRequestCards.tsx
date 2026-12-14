@@ -20,6 +20,7 @@ import {
   secretRequestReference,
   secretRequestSources,
   type SecretRequestItem,
+  type RememberSecret,
   type SecretRequestReply,
   type SecretRequestSource,
 } from "@t3tools/client-runtime/secret-request";
@@ -180,7 +181,7 @@ function PendingSecretRequest(props: {
   const config = useAtomValue(serverEnvironment.configValueAtom(props.environmentId));
   const canManage = useAtomValue(serverEnvironment.vaultMutate.permissionAtom(props.environmentId));
   const canUseVault = config?.secretVault === true && canManage;
-  const [remember, setRemember] = useState(false);
+  const [remember, setRemember] = useState<RememberSecret>(false);
   const [entries, setEntries] = useState<readonly VaultEntry[] | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const choosing = canUseVault && !multiple && entries !== null;
@@ -194,13 +195,16 @@ function PendingSecretRequest(props: {
       : secretRequestSources(config, config?.settings.secretProviders ?? {}, m);
   const [sourceId, setSourceId] = useState<SecretProviderId | null>(null);
   const source = sources.find((candidate) => candidate.id === sourceId) ?? null;
+  const serverWide = choosing
+    ? selected?.serverWide === true
+    : canUseVault && config?.serverWideSecrets === true && remember === "server" && source === null;
   const [reference, setReference] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   // A tap can land while the alert or an answer is still open; this guard is synchronous.
   const inFlight = useRef(false);
-  const privacyLabel = secretRequestPrivacyLabel(item, m);
-  const privacyNote = secretRequestPrivacyNote(item, m);
+  const privacyLabel = secretRequestPrivacyLabel(item, m, serverWide);
+  const privacyNote = secretRequestPrivacyNote(item, m, serverWide);
   const link = secretRequestLink(item);
 
   const loadSaved = async () => {
@@ -269,7 +273,7 @@ function PendingSecretRequest(props: {
       if (typed === undefined) return;
       await send({
         type: "save",
-        remember: canUseVault && remember,
+        remember: serverWide ? "server" : canUseVault && remember && "manual",
         values: Object.fromEntries(inputs.map((input, index) => [input.key, typed[index] ?? ""])),
       });
     });
@@ -359,12 +363,25 @@ function PendingSecretRequest(props: {
         />
       )}
       {canUseVault && !choosing && source === null ? (
-        <Chip
-          label={m(msg("Save for future use"))}
-          selected={remember}
-          disabled={submitting}
-          onPress={() => setRemember((current) => !current)}
-        />
+        <>
+          <Chip
+            label={m(msg("Save for future use"))}
+            selected={!!remember}
+            disabled={submitting}
+            onPress={() => setRemember(remember ? false : "manual")}
+          />
+          {remember && config?.serverWideSecrets && (
+            <>
+              <Chip
+                label={m(msg("Allow automatic use"))}
+                selected={serverWide}
+                disabled={submitting}
+                onPress={() => setRemember(serverWide ? "manual" : "server")}
+              />
+              <RequestNote>{secretRequestPrivacyNote(item, m, true)}</RequestNote>
+            </>
+          )}
+        </>
       ) : null}
       <RequestError message={error} />
       {choosing ? (

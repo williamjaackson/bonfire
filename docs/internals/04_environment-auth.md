@@ -36,8 +36,9 @@ model.
 - **Vault access** requires provider management, settings write and access write, including when
   a card saves or uses an entry. A card also requires orchestration operate. The thread-only
   `project_secrets` tool derives the project from the active caller and accepts only entries
-  explicitly shared with that project. A project grant controls discovery and delivery through
-  Bonfire, not what an OS user can read.
+  shared with that project or the whole server. A null project alone means manual access,
+  including for entries saved before server-wide grants existed. One-use references remain
+  bound to the requesting project even when the entry is shared server-wide.
 - **Project scripts need `orchestration:operate`.** The host runs a saved project script itself,
   on worktree creation and on settle, so saving one needs `orchestration:operate` on top of
   `settings:write`, whether it arrives in a settings patch or a project update. A scheduled

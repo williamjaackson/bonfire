@@ -1,11 +1,12 @@
 import { useAtomValue } from "@effect/atom-react";
-import type { EnvironmentId, ProjectId, VaultEntry, VaultMutation } from "@t3tools/contracts";
+import type { EnvironmentId, VaultEntry, VaultMutation } from "@t3tools/contracts";
 import { T, useGT, Var } from "gt-react";
 import {
   CheckIcon,
   CopyIcon,
   EyeIcon,
   EyeOffIcon,
+  GlobeIcon,
   KeyRoundIcon,
   LockIcon,
   PencilIcon,
@@ -74,7 +75,11 @@ export function VaultPage() {
           machine?.connection.phase === "connected" &&
           machine.serverConfig?.secretVault &&
           permitted ? (
-            <VaultContents key={environmentId} environmentId={environmentId} />
+            <VaultContents
+              key={environmentId}
+              environmentId={environmentId}
+              supportsServerWide={machine.serverConfig.serverWideSecrets === true}
+            />
           ) : (
             <p className="text-sm text-muted-foreground">
               <T>Connect to an updated server with vault access.</T>
@@ -88,7 +93,13 @@ export function VaultPage() {
 
 type Editor = { type: "create" } | { type: "update" | "delete"; entry: VaultEntry };
 
-function VaultContents({ environmentId }: { environmentId: EnvironmentId }) {
+function VaultContents({
+  environmentId,
+  supportsServerWide,
+}: {
+  environmentId: EnvironmentId;
+  supportsServerWide: boolean;
+}) {
   const gt = useGT();
   const projects = useProjects().filter(
     (project) => project.environmentId === environmentId && !project.isScratch,
@@ -144,8 +155,8 @@ function VaultContents({ environmentId }: { environmentId: EnvironmentId }) {
       </div>
       <p className="text-sm text-muted-foreground">
         <T>
-          Passwords and API keys are encrypted on this server. Choose a project to let its
-          full-access agents use a secret automatically.
+          Passwords and API keys are encrypted on this server. Choose where full-access agents can
+          use each secret automatically.
         </T>
       </p>
       {failed ? (
@@ -187,10 +198,12 @@ function VaultContents({ environmentId }: { environmentId: EnvironmentId }) {
                   environmentId={environmentId}
                   entry={entry}
                   access={
-                    entry.projectId === null
-                      ? gt`Manual only`
-                      : (projects.find((project) => project.id === entry.projectId)?.title ??
-                        entry.projectId)
+                    entry.serverWide
+                      ? gt`Anywhere on this server`
+                      : entry.projectId === null
+                        ? gt`Manual only`
+                        : (projects.find((project) => project.id === entry.projectId)?.title ??
+                          entry.projectId)
                   }
                   onEdit={setEditor}
                 />
@@ -204,6 +217,7 @@ function VaultContents({ environmentId }: { environmentId: EnvironmentId }) {
           editor={editor}
           environmentId={environmentId}
           projects={projects}
+          supportsServerWide={supportsServerWide}
           onClose={() => setEditor(null)}
           onSaved={(next) => {
             setEntries(next);
@@ -258,7 +272,9 @@ function VaultRow({
       <div className="min-w-0 flex-1 basis-48 space-y-1">
         <h3 className="wrap-anywhere text-sm font-medium">{entry.name}</h3>
         <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-          {entry.projectId === null ? (
+          {entry.serverWide ? (
+            <GlobeIcon className="size-3 shrink-0" />
+          ) : entry.projectId === null ? (
             <LockIcon className="size-3 shrink-0" />
           ) : (
             <KeyRoundIcon className="size-3 shrink-0" />
@@ -327,12 +343,14 @@ function VaultEditor({
   editor,
   environmentId,
   projects,
+  supportsServerWide,
   onClose,
   onSaved,
 }: {
   editor: Editor;
   environmentId: EnvironmentId;
   projects: ReturnType<typeof useProjects>;
+  supportsServerWide: boolean;
   onClose: () => void;
   onSaved: (entries: readonly VaultEntry[]) => void;
 }) {
@@ -341,7 +359,9 @@ function VaultEditor({
   const entry = editor.type === "create" ? undefined : editor.entry;
   const [name, setName] = useState(entry?.name ?? "");
   const [hint, setHint] = useState(entry?.hint ?? "");
-  const [projectId, setProjectId] = useState<ProjectId | null>(entry?.projectId ?? null);
+  const [{ projectId, serverWide }, setAccess] = useState<
+    Pick<VaultEntry, "projectId" | "serverWide">
+  >(entry ?? (supportsServerWide ? { projectId: null, serverWide: true } : { projectId: null }));
   const [value, setValue] = useState("");
   const [pending, setPending] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -350,7 +370,12 @@ function VaultEditor({
   const valid = deleting || (name.trim() !== "" && (entry !== undefined || value !== ""));
   const save = async () => {
     if (pending || !valid) return;
-    const details = { name: name.trim(), hint: hint.trim(), projectId };
+    const details = {
+      name: name.trim(),
+      hint: hint.trim(),
+      projectId,
+      ...(serverWide && { serverWide }),
+    };
     const input: VaultMutation =
       editor.type === "delete"
         ? { type: "delete", id: editor.entry.id }
@@ -435,34 +460,48 @@ function VaultEditor({
                     <T>Automatic agent access</T>
                   </p>
                   <Select
-                    value={projectId ?? ""}
-                    onValueChange={(next) =>
-                      setProjectId(projects.find((project) => project.id === next)?.id ?? null)
+                    value={
+                      serverWide ? "server" : projectId === null ? "manual" : `project:${projectId}`
                     }
+                    onValueChange={(next) => {
+                      if (next === "server") setAccess({ projectId: null, serverWide: true });
+                      else if (next === "manual") setAccess({ projectId: null });
+                      else {
+                        const project = projects.find((row) => `project:${row.id}` === next);
+                        if (project) setAccess({ projectId: project.id });
+                      }
+                    }}
                   >
                     <SelectTrigger aria-label={gt`Automatic agent access`}>
                       <SelectValue>
-                        {projectId === null
-                          ? gt`Manual only`
-                          : (projects.find((project) => project.id === projectId)?.title ??
-                            projectId)}
+                        {serverWide
+                          ? gt`Anywhere on this server`
+                          : projectId === null
+                            ? gt`Manual only`
+                            : (projects.find((project) => project.id === projectId)?.title ??
+                              projectId)}
                       </SelectValue>
                     </SelectTrigger>
                     <SelectPopup>
-                      <SelectItem value="">
+                      {supportsServerWide && (
+                        <SelectItem value="server">{gt`Anywhere on this server`}</SelectItem>
+                      )}
+                      <SelectItem value="manual">
                         <T>Manual only</T>
                       </SelectItem>
                       {projects.map((project) => (
-                        <SelectItem key={project.id} value={project.id}>
+                        <SelectItem key={project.id} value={`project:${project.id}`}>
                           {project.title}
                         </SelectItem>
                       ))}
                     </SelectPopup>
                   </Select>
                   <p className="text-xs text-muted-foreground">
-                    {projectId === null
-                      ? gt`Choose this secret yourself when an agent asks.`
-                      : gt`Full-access agents in this project see the name and hint and can read the value in commands without asking.`}
+                    {serverWide
+                      ? gt`Full-access agents can see the name and hint and read this secret in commands without asking, even in threads without a project.`
+                      : projectId === null
+                        ? gt`Choose this secret yourself when an agent asks.`
+                        : gt`Full-access agents in this project see the name and hint and can read the value in commands without asking.`}
                   </p>
                 </div>
               </>

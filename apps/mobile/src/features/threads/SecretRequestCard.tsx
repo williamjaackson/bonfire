@@ -10,6 +10,7 @@ import {
   secretRequestSources,
   secretRequestValue,
   type SecretRequestItem,
+  type RememberSecret,
   type SecretRequestReply,
   type SecretRequestSource,
 } from "@t3tools/client-runtime/secret-request";
@@ -98,7 +99,7 @@ function PendingSecretRequestForm(props: {
   const config = useAtomValue(serverEnvironment.configValueAtom(props.environmentId));
   const canManage = useAtomValue(serverEnvironment.vaultMutate.permissionAtom(props.environmentId));
   const canUseVault = config?.secretVault === true && canManage;
-  const [remember, setRemember] = useState(false);
+  const [remember, setRemember] = useState<RememberSecret>(false);
   const [entries, setEntries] = useState<readonly VaultEntry[] | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const choosing = canUseVault && !multiple && entries !== null;
@@ -112,6 +113,9 @@ function PendingSecretRequestForm(props: {
       : secretRequestSources(config, config?.settings.secretProviders ?? {}, m);
   const [sourceId, setSourceId] = useState<SecretProviderId | null>(null);
   const source = sources.find((candidate) => candidate.id === sourceId) ?? null;
+  const serverWide = choosing
+    ? selected?.serverWide === true
+    : canUseVault && config?.serverWideSecrets === true && remember === "server" && source === null;
   const [values, setValues] = useState<Readonly<Record<string, string>>>({});
   const [reference, setReference] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -164,7 +168,11 @@ function PendingSecretRequestForm(props: {
     if (choosing) {
       if (selected) void send({ type: "vault", id: selected.id });
     } else if (source === null) {
-      void send({ type: "save", values: typed, remember: canUseVault && remember });
+      void send({
+        type: "save",
+        values: typed,
+        remember: serverWide ? "server" : canUseVault && remember && "manual",
+      });
     } else if (secretRequestReference(source, reference) === undefined) {
       setError(source.invalidReferenceMessage);
     } else {
@@ -308,12 +316,27 @@ function PendingSecretRequestForm(props: {
         />
       )}
       {canUseVault && !choosing && source === null ? (
-        <Chip
-          label={gt`Save for future use`}
-          selected={remember}
-          disabled={submitting}
-          onPress={() => setRemember((current) => !current)}
-        />
+        <>
+          <Chip
+            label={gt`Save for future use`}
+            selected={!!remember}
+            disabled={submitting}
+            onPress={() => setRemember(remember ? false : "manual")}
+          />
+          {remember && config?.serverWideSecrets && (
+            <>
+              <Chip
+                label={gt`Allow automatic use`}
+                selected={serverWide}
+                disabled={submitting}
+                onPress={() => setRemember(serverWide ? "manual" : "server")}
+              />
+              <Text className="font-sans text-xs text-foreground-muted">
+                {secretRequestPrivacyNote(item, m, true)}
+              </Text>
+            </>
+          )}
+        </>
       ) : null}
       {error !== null ? (
         <Text
@@ -335,7 +358,7 @@ function PendingSecretRequestForm(props: {
         <Pressable
           accessibilityRole="button"
           className="min-h-11 flex-1 flex-row items-center gap-1.5"
-          onPress={() => Dialog.alert(item.label, secretRequestPrivacyNote(item, m))}
+          onPress={() => Dialog.alert(item.label, secretRequestPrivacyNote(item, m, serverWide))}
         >
           <SymbolView
             name={PRIVATE_SYMBOL}
@@ -344,7 +367,7 @@ function PendingSecretRequestForm(props: {
             type="monochrome"
           />
           <Text className="flex-1 font-sans text-xs text-foreground-muted" numberOfLines={1}>
-            {secretRequestPrivacyLabel(item, m)}
+            {secretRequestPrivacyLabel(item, m, serverWide)}
           </Text>
         </Pressable>
         <Button

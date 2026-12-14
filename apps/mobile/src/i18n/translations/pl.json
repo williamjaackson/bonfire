@@ -15311,8 +15311,11 @@
   "b3503a49864a6451": "Nie udało się wczytać zapisanych sekretów.",
   "b20423284940fd60": "Brak zapisanych sekretów",
   "18fbdeb73a8747ba": "Użyj zapisanego sekretu",
+  "00554878422402ad": "Dostęp na całym serwerze",
+  "7eba6566b46f4e4d": "Automatyczne użycie pozwala agentom z pełnym dostępem na całym serwerze odczytywać zapisane wartości w poleceniach bez pytania o zgodę.",
+  "d222bb768e37beea": "Zezwól na automatyczne użycie",
   "3cc556377d6373fb": "Zapisz na przyszłość",
   "042b498c58dc4402": "Sejf",
-  "f654b0be2a5d3d11": "Uzyskano dostęp do sekretów projektu",
-  "99c1805142c422c3": "Podjęto próbę dostępu do sekretów projektu"
+  "450c3fd83cf661ef": "Uzyskano dostęp do zapisanych sekretów",
+  "fe82da384cd41ad6": "Próbowano uzyskać dostęp do zapisanych sekretów"
 }
