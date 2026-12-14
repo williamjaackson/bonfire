@@ -14064,5 +14064,12 @@
     "Bonfire är en inofficiell fork baserad på källkoden till ",
     ["upstream"],
     ". Den är inte ansluten till eller godkänd av T3 Tools, Inc."
-  ]
+  ],
+  "b3503a49864a6451": "Det gick inte att läsa in sparade hemligheter.",
+  "b20423284940fd60": "Inga sparade hemligheter",
+  "18fbdeb73a8747ba": "Använd sparad hemlighet",
+  "3cc556377d6373fb": "Spara för framtida bruk",
+  "042b498c58dc4402": "Valv",
+  "f654b0be2a5d3d11": "Öppnade projektets hemligheter",
+  "99c1805142c422c3": "Försökte öppna projektets hemligheter"
 }

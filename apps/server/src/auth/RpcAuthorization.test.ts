@@ -704,6 +704,14 @@ it.effect("answering a secret request with a reference needs provider management
 
     const manage = yield* clientWith(AuthOrchestrationOperateScope, AuthProvidersManageScope);
     yield* manage[WS_METHODS.secretsAnswerRequest]({ ...request, answer: reference });
+    for (const answer of [
+      { type: "vault", id: "50f7b173-d294-423f-a4f1-b6ec54742c3a" },
+      { type: "saveForFuture", secret: "typed-value" },
+    ] as const) {
+      expect(
+        yield* manage[WS_METHODS.secretsAnswerRequest]({ ...request, answer }).pipe(Effect.flip),
+      ).toMatchObject({ requiredPermission: AuthSettingsWriteScope });
+    }
     expect(handled).toEqual(["save", "save", "reference"]);
     const manageOnly = yield* clientWith(AuthProvidersManageScope);
     expect(

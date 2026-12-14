@@ -297,8 +297,13 @@ export const secretRequestValue = (values: Readonly<Record<string, string>>, key
   Object.hasOwn(values, key) ? (values[key] ?? "") : "";
 
 export type SecretRequestReply =
+  | { readonly type: "vault"; readonly id: string }
   /** Keyed by `SecretRequestInput.key`. */
-  | { readonly type: "save"; readonly values: Readonly<Record<string, string>> }
+  | {
+      readonly type: "save";
+      readonly remember?: boolean;
+      readonly values: Readonly<Record<string, string>>;
+    }
   /** Single-value cards only: the server reads it through `source`. */
   | { readonly type: "reference"; readonly source: SecretRequestSource; readonly reference: string }
   | { readonly type: "decline" };
@@ -310,6 +315,7 @@ export function secretRequestAnswerInput(
 ): SecretRequestAnswerInput | null {
   const base = { threadId: item.threadId, turnItemId: item.id };
   if (answer.type === "decline") return { ...base, answer: { type: "decline" } };
+  if (answer.type === "vault") return item.fields === undefined ? { ...base, answer } : null;
   if (answer.type === "reference") {
     const reference =
       item.fields === undefined
@@ -318,14 +324,27 @@ export function secretRequestAnswerInput(
     return reference === undefined ? null : { ...base, answer: { type: "reference", reference } };
   }
   const entries = secretRequestInputs(item).map(
-    (input) => [input.key, secretRequestValue(answer.values, input.key).trim()] as const,
+    (input) => [input.key, secretRequestValue(answer.values, input.key)] as const,
   );
-  if (entries.some(([, value]) => value.length === 0)) return null;
+  if (entries.some(([, value]) => value.trim().length === 0)) return null;
   if (item.fields === undefined) {
-    return { ...base, answer: { type: "save", secret: entries[0]?.[1] ?? "" } };
+    const secret = entries[0]?.[1] ?? "";
+    return {
+      ...base,
+      answer: answer.remember
+        ? { type: "saveForFuture", secret }
+        : { type: "save", secret: secret.trim() },
+    };
   }
-
-  return { ...base, answer: { type: "save", values: Object.fromEntries(entries) } };
+  return {
+    ...base,
+    answer: answer.remember
+      ? { type: "saveForFuture", values: Object.fromEntries(entries) }
+      : {
+          type: "save",
+          values: Object.fromEntries(entries.map(([key, value]) => [key, value.trim()])),
+        },
+  };
 }
 
 const USER_FACING_FAILURE_TAGS = new Set(["SecretRequestError", "EnvironmentAuthorizationError"]);

@@ -361,11 +361,16 @@ const requiredScopesForRpcCall = (
   }
   // A reference answer has the server read a secret the caller names, as a saved reference does.
   // Typed values can use any field names, so the answer's type decides, not its shape.
-  if (
-    method === WS_METHODS.secretsAnswerRequest &&
-    decodeSecretRequestAnswer(payload).answer.type === "reference"
-  ) {
-    return [AuthOrchestrationOperateScope, AuthProvidersManageScope];
+  if (method === WS_METHODS.secretsAnswerRequest) {
+    const { answer } = decodeSecretRequestAnswer(payload);
+    if (answer.type === "reference")
+      return [AuthOrchestrationOperateScope, AuthProvidersManageScope];
+    if (answer.type === "vault" || answer.type === "saveForFuture") {
+      return [
+        AuthOrchestrationOperateScope,
+        ...clientRpcRequiredScopes(WS_METHODS.vaultMutate, undefined),
+      ];
+    }
   }
   if (method === WS_METHODS.projectsMutate) {
     return requiredScopesForProjectMutation(decodeProjectMutation(payload));

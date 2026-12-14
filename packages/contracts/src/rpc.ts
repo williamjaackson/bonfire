@@ -489,6 +489,13 @@ import {
   ScheduledTaskUpsertInput,
   ScheduledTaskMutationResult,
 } from "./scheduledTask.ts";
+import {
+  VaultEntry,
+  VaultEntryId,
+  VaultMutation,
+  VaultValue,
+  SecretVaultError,
+} from "./secretVault.ts";
 import { SecretRequestAnswerInput, SecretRequestError } from "./secretRequest.ts";
 import { AgentFeedbackAnswerInput, AgentFeedbackRequestError } from "./agentFeedback.ts";
 import {
@@ -701,6 +708,9 @@ export const WS_METHODS = {
   scheduledTasksDelete: "scheduledTasks.delete",
   scheduledTasksRunNow: "scheduledTasks.runNow",
   scheduledTasksRotateWebhookToken: "scheduledTasks.rotateWebhookToken",
+  vaultList: "vault.list",
+  vaultMutate: "vault.mutate",
+  vaultReveal: "vault.reveal",
   secretsAnswerRequest: "secrets.answerRequest",
   agentFeedbackAnswerRequest: "agentFeedback.answerRequest",
   guestShareCreate: "guestShare.create",
@@ -2658,6 +2668,24 @@ const WsGuestShareCreateRpc = Rpc.make(WS_METHODS.guestShareCreate, {
   error: Schema.Union([GuestShareCreateError, EnvironmentAuthorizationError]),
 });
 
+const WsVaultListRpc = Rpc.make(WS_METHODS.vaultList, {
+  payload: Schema.Struct({}),
+  success: Schema.Array(VaultEntry),
+  error: Schema.Union([SecretVaultError, EnvironmentAuthorizationError]),
+});
+
+const WsVaultMutateRpc = Rpc.make(WS_METHODS.vaultMutate, {
+  payload: VaultMutation,
+  success: Schema.Array(VaultEntry),
+  error: Schema.Union([SecretVaultError, EnvironmentAuthorizationError]),
+});
+
+const WsVaultRevealRpc = Rpc.make(WS_METHODS.vaultReveal, {
+  payload: Schema.Struct({ id: VaultEntryId }),
+  success: VaultValue,
+  error: Schema.Union([SecretVaultError, EnvironmentAuthorizationError]),
+});
+
 const WsSecretsAnswerRequestRpc = Rpc.make(WS_METHODS.secretsAnswerRequest, {
   payload: SecretRequestAnswerInput,
   error: Schema.Union([SecretRequestError, EnvironmentAuthorizationError]),
@@ -2811,6 +2839,9 @@ export const WsRpcGroup = RpcGroup.make(
   WsScheduledTasksDeleteRpc,
   WsScheduledTasksRunNowRpc,
   WsScheduledTasksRotateWebhookTokenRpc,
+  WsVaultListRpc,
+  WsVaultMutateRpc,
+  WsVaultRevealRpc,
   WsSecretsAnswerRequestRpc,
   WsAgentFeedbackAnswerRequestRpc,
   WsScheduledTasksListWebhookDeliveriesRpc,

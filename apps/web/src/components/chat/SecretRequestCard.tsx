@@ -24,6 +24,7 @@ import {
   type EnvironmentId,
   type OrchestrationV2ProjectedTurnItem,
   type SecretProviderId,
+  type VaultEntry,
 } from "@t3tools/contracts";
 import { useAtomValue } from "@effect/atom-react";
 import { hasFeatureFlag } from "@t3tools/client-runtime/state/server";
@@ -44,6 +45,8 @@ import { flushSync } from "react-dom";
 import { serverEnvironment } from "../../state/server";
 import { useEnvironmentScope } from "../../state/session";
 import { useAtomCommand } from "../../state/use-atom-command";
+import { Checkbox } from "../ui/checkbox";
+import { Menu, MenuItem, MenuTrigger, MenuPopup } from "../ui/menu";
 import { Button } from "../ui/button";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "../ui/input-group";
 import { Popover, PopoverPopup, PopoverTrigger } from "../ui/popover";
@@ -136,7 +139,29 @@ function PendingSecretRequestForm(props: {
     reportFailure: false,
     reportDefect: false,
   });
+  const gt = useGT();
   const multiple = item.fields !== undefined;
+  const supportsVault = useAtomValue(
+    serverEnvironment.configValueAtom(props.environmentId),
+    (config) => config?.secretVault === true,
+  );
+  const canManage = useAtomValue(serverEnvironment.vaultMutate.permissionAtom(props.environmentId));
+  const canUseVault = supportsVault && canManage;
+  const [remember, setRemember] = useState(false);
+  const [saved, setSaved] = useState<VaultEntry | null>(null);
+  const [entries, setEntries] = useState<readonly VaultEntry[] | null>(null);
+  const list = useAtomCommand(serverEnvironment.vaultList, {
+    reportFailure: false,
+    reportDefect: false,
+  });
+  const [error, setError] = useState<string | null>(null);
+  const loadSaved = async () => {
+    setEntries(null);
+    setError(null);
+    const response = await list({ environmentId: props.environmentId, input: {} });
+    if (response._tag === "Success") setEntries(response.value);
+    else setError(gt`Could not load saved secrets.`);
+  };
   // A reference answers one value, so a card with fields is always typed.
   const configuredSources = useSecretRequestSources(props.environmentId);
   const sources = multiple ? NO_SOURCES : configuredSources;
@@ -145,16 +170,17 @@ function PendingSecretRequestForm(props: {
   const [values, setValues] = useState<Readonly<Record<string, string>>>({});
   const [reference, setReference] = useState("");
   const [submitting, setSubmitting] = useState(false);
-  const [error, setError] = useState<string | null>(null);
   // Enter and click can both submit before a render.
   const inFlight = useRef(false);
   const inputs = secretRequestInputs(item, messages);
   const inputId = (index: number) => `${formId}-${index}`;
   const describedBy = error !== null ? `${privacyId} ${errorId}` : privacyId;
+  const useSaved = canUseVault && saved !== null;
   const canSave =
-    source === null
+    useSaved ||
+    (source === null
       ? secretRequestAnswerInput(item, { type: "save", values }) !== null
-      : reference.trim().length > 0;
+      : reference.trim().length > 0);
 
   const send = async (reply: SecretRequestReply) => {
     const input = secretRequestAnswerInput(item, reply);
@@ -186,8 +212,10 @@ function PendingSecretRequestForm(props: {
 
   const onSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (source === null) {
-      void send({ type: "save", values });
+    if (useSaved) {
+      void send({ type: "vault", id: saved.id });
+    } else if (source === null) {
+      void send({ type: "save", values, remember: canUseVault && remember });
     } else if (secretRequestReference(source, reference) === undefined) {
       setError(source.invalidReferenceMessage);
     } else {
@@ -226,7 +254,7 @@ function PendingSecretRequestForm(props: {
       onClick={(event) => {
         if (!(event.target instanceof Element) || !event.currentTarget.contains(event.target))
           return;
-        if (event.target.closest("input, button, a")) return;
+        if (event.target.closest("input, button, a, label, [role=menuitem]")) return;
         if (window.getSelection()?.isCollapsed === false) return;
         const empty = inputs.findIndex((input) => !secretRequestValue(values, input.key).trim());
         document.getElementById(inputId(Math.max(empty, 0)))?.focus();
@@ -284,7 +312,7 @@ function PendingSecretRequestForm(props: {
         ) : null}
         {multiple ? <div className="flex min-w-0 flex-col gap-2">{inputs.map(field)}</div> : null}
         <div className="flex min-w-0 flex-wrap items-center gap-1.5">
-          {sources.length > 0 ? (
+          {!useSaved && sources.length > 0 ? (
             <SecretSourceSelect
               value={source?.id ?? null}
               sources={sources}
@@ -298,7 +326,18 @@ function PendingSecretRequestForm(props: {
           ) : null}
           {multiple ? null : (
             <div className={prefix ? "min-w-0 grow basis-72" : "min-w-40 flex-1"}>
-              {source === null ? (
+              {useSaved ? (
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => setSaved(null)}
+                  disabled={submitting}
+                >
+                  <LockIcon />
+                  <span className="max-w-48 truncate">{saved.name}</span>
+                  <MinusIcon />
+                </Button>
+              ) : source === null ? (
                 inputs.map(field)
               ) : (
                 <InputGroup>
@@ -339,6 +378,58 @@ function PendingSecretRequestForm(props: {
             </Button>
           </div>
         </div>
+        {canUseVault && (
+          <div className="flex flex-wrap items-center gap-3">
+            {!useSaved && source === null && (
+              <label className="flex items-center gap-2 text-xs">
+                <Checkbox checked={remember} disabled={submitting} onCheckedChange={setRemember} />
+                <T>Save for future use</T>
+              </label>
+            )}
+            {!multiple && (
+              <Menu
+                onOpenChange={(open) => {
+                  if (open) void loadSaved();
+                }}
+              >
+                <MenuTrigger
+                  render={
+                    <Button size="xs" variant="ghost-muted" type="button" disabled={submitting} />
+                  }
+                >
+                  <LockIcon />
+                  <T>Use saved secret</T>
+                </MenuTrigger>
+                <MenuPopup align="start">
+                  {entries === null ? (
+                    <MenuItem disabled>{error ?? gt`Loading…`}</MenuItem>
+                  ) : entries.length === 0 ? (
+                    <MenuItem disabled>
+                      <T>No saved secrets</T>
+                    </MenuItem>
+                  ) : (
+                    entries.map((entry) => (
+                      <MenuItem
+                        key={entry.id}
+                        onClick={() => {
+                          setSaved(entry);
+                          setRemember(false);
+                          setSourceId(null);
+                          setError(null);
+                        }}
+                      >
+                        <span className="max-w-64 truncate">
+                          {entry.name}
+                          {entry.hint && ` · ${entry.hint}`}
+                        </span>
+                      </MenuItem>
+                    ))
+                  )}
+                </MenuPopup>
+              </Menu>
+            )}
+          </div>
+        )}
         {error !== null ? (
           <p id={errorId} role="alert" className="px-1 text-xs text-destructive">
             {error}

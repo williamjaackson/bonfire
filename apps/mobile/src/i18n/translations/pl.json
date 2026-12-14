@@ -15307,5 +15307,12 @@
     "Bonfire to nieoficjalny fork oparty na kodzie źródłowym ",
     ["upstream"],
     ". Nie jest powiązany z T3 Tools, Inc. ani przez tę firmę wspierany."
-  ]
+  ],
+  "b3503a49864a6451": "Nie udało się wczytać zapisanych sekretów.",
+  "b20423284940fd60": "Brak zapisanych sekretów",
+  "18fbdeb73a8747ba": "Użyj zapisanego sekretu",
+  "3cc556377d6373fb": "Zapisz na przyszłość",
+  "042b498c58dc4402": "Sejf",
+  "f654b0be2a5d3d11": "Uzyskano dostęp do sekretów projektu",
+  "99c1805142c422c3": "Podjęto próbę dostępu do sekretów projektu"
 }

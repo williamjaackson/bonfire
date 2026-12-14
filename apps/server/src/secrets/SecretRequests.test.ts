@@ -566,3 +566,128 @@ it.effect("a pasted secret goes straight to an owner-only file, with no card", (
     assert.isFalse(yield* fs.exists(file));
   }).pipe(Effect.provide(NodeServices.layer)),
 );
+
+it.effect(
+  "vault metadata and issued refs omit the value and enforce the current project grant",
+  () =>
+    withService(({ service, stored }) =>
+      Effect.gen(function* () {
+        const value = "  staging-secret-only  ";
+        const [entry] = yield* service.mutateVault({
+          type: "create",
+          name: "Deploy",
+          hint: "Staging",
+          projectId,
+          value,
+        });
+        if (!entry) return assert.fail("missing entry");
+        const lookup = { threadId, projectId, requestId: "lookup", request: {} };
+        const request = { ...lookup, request: { id: entry.id } };
+        const other = ProjectId.make("other");
+        assert.deepEqual(yield* service.projectSecrets(lookup), {
+          secrets: [{ id: entry.id, name: "Deploy", hint: "Staging" }],
+        });
+        assert.deepEqual(yield* service.projectSecrets({ ...lookup, projectId: other }), {
+          secrets: [],
+        });
+        yield* service.projectSecrets({ ...request, projectId: other }).pipe(Effect.flip);
+        const issued = yield* service.projectSecrets(request);
+        if (!("secretRef" in issued)) return assert.fail("missing ref");
+        assert.isFalse(JSON.stringify(yield* service.listVault()).includes(value));
+        assert.isFalse(valuesOf(stored).some((bytes) => bytes.includes(value)));
+        assert.equal(yield* service.consume({ ref: issued.secretRef, projectId }), value);
+        yield* service.consume({ ref: issued.secretRef, projectId }).pipe(Effect.flip);
+
+        const second = yield* service.projectSecrets({ ...request, requestId: "second" });
+        if (!("secretRef" in second)) return assert.fail("missing ref");
+        const [privateEntry] = yield* service.mutateVault({
+          ...entry,
+          type: "update",
+          projectId: null,
+        });
+        if (!privateEntry) return assert.fail("missing entry");
+        yield* service.consume({ ref: second.secretRef, projectId }).pipe(Effect.flip);
+        yield* service
+          .projectSecrets({ ...request, request: { id: privateEntry.id } })
+          .pipe(Effect.flip);
+        yield* service.mutateVault({ type: "delete", id: entry.id }).pipe(Effect.flip);
+        assert.equal(yield* service.revealVault(privateEntry.id), value);
+        yield* service.answer({
+          threadId,
+          turnItemId,
+          answer: { type: "vault", id: privateEntry.id },
+        });
+        const ref = Option.getOrThrow(yield* service.savedRef({ threadId, turnItemId }));
+        assert.isFalse(valuesOf(stored).some((bytes) => bytes.includes(value)));
+        assert.equal(yield* service.consume({ ref, projectId }), value);
+        yield* service.mutateVault({ type: "delete", id: privateEntry.id });
+        yield* service.revealVault(privateEntry.id).pipe(Effect.flip);
+      }),
+    ),
+);
+
+it.effect("remembering a login keeps each field private and retries do not duplicate it", () =>
+  withService(
+    ({ service, dispatched, stored }) =>
+      Effect.gen(function* () {
+        const answer = {
+          type: "saveForFuture" as const,
+          values: { email: "test@example.com", password: " example-password " },
+        };
+        yield* service.answer({ threadId, turnItemId, answer }).pipe(Effect.flip);
+        yield* service.answer({ threadId, turnItemId, answer });
+        const entries = yield* service.listVault();
+        assert.deepEqual(
+          entries.map((entry) => entry.projectId),
+          [null, null],
+        );
+        assert.deepEqual(
+          yield* Effect.forEach(entries, (entry) => service.revealVault(entry.id)),
+          Object.values(answer.values),
+        );
+        assert.isFalse(JSON.stringify(dispatched).includes("example-password"));
+        assert.isFalse(valuesOf(stored).some((bytes) => bytes.includes("example-password")));
+      }),
+    {
+      failedRecords: 1,
+      delivery: "file",
+      fields: [
+        { name: "email", label: "Email" },
+        { name: "password", label: "Password" },
+      ],
+    },
+  ),
+);
+
+it.effect("a project grant delivers the exact secret only to a private file", () =>
+  Effect.gen(function* () {
+    const fs = yield* FileSystem.FileSystem;
+    const directory = yield* fs.makeTempDirectoryScoped({ prefix: "vault-files-test-" });
+    yield* withService(
+      ({ service }) =>
+        Effect.gen(function* () {
+          const value = "  test-key\nwith whitespace  ";
+          const [entry] = yield* service.mutateVault({
+            type: "create",
+            name: "Staging key",
+            hint: "",
+            projectId,
+            value,
+          });
+          if (!entry) return assert.fail("missing entry");
+          const request = { id: entry.id, delivery: "file" as const };
+          const input = { projectId, threadId, requestId: "file", request };
+          yield* service
+            .projectSecrets({ ...input, projectId: ProjectId.make("other") })
+            .pipe(Effect.flip);
+          const result = yield* service.projectSecrets(input);
+          if (!("file" in result)) return assert.fail("missing file");
+          assert.equal(yield* fs.readFileString(result.file), value);
+          if ((yield* HostProcess.Platform) !== "win32") {
+            assert.equal((yield* fs.stat(result.file)).mode & 0o777, 0o600);
+          }
+        }),
+      { directory },
+    );
+  }).pipe(Effect.provide(NodeServices.layer)),
+);

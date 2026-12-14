@@ -41,6 +41,7 @@ import {
   type EnvironmentId,
   type OrchestrationV2ProjectedTurnItem,
   type SecretProviderId,
+  type VaultEntry,
 } from "@t3tools/contracts";
 import { msg } from "gt-i18n";
 import { useRef, useState } from "react";
@@ -177,6 +178,13 @@ function PendingSecretRequest(props: {
   const inputs = secretRequestInputs(item, m);
   const multiple = item.fields !== undefined;
   const config = useAtomValue(serverEnvironment.configValueAtom(props.environmentId));
+  const canManage = useAtomValue(serverEnvironment.vaultMutate.permissionAtom(props.environmentId));
+  const canUseVault = config?.secretVault === true && canManage;
+  const [remember, setRemember] = useState(false);
+  const [entries, setEntries] = useState<readonly VaultEntry[] | null>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const choosing = canUseVault && !multiple && entries !== null;
+  const selected = choosing ? entries.find((entry) => entry.id === selectedId) : undefined;
   // The server accepts a reference answer only with this scope; without it the card is typed.
   const canUseReferences = useEnvironmentScope(props.environmentId, AuthProvidersManageScope);
   // A reference answers one value, so a card with fields is always typed.
@@ -195,6 +203,24 @@ function PendingSecretRequest(props: {
   const privacyNote = secretRequestPrivacyNote(item, m);
   const link = secretRequestLink(item);
 
+  const loadSaved = async () => {
+    setSubmitting(true);
+    setError(null);
+    const result = await runAtomCommand(
+      appAtomRegistry,
+      serverEnvironment.vaultList,
+      { environmentId: props.environmentId, input: {} },
+      answerOptions,
+    );
+    setSubmitting(false);
+    if (result._tag !== "Success") setError(m(msg("Could not load saved secrets.")));
+    else if (result.value.length === 0) setError(m(msg("No saved secrets")));
+    else {
+      setSourceId(null);
+      setSelectedId(null);
+      setEntries(result.value);
+    }
+  };
   const send = async (reply: SecretRequestReply) => {
     const input = secretRequestAnswerInput(item, reply);
     if (input === null) return;
@@ -243,6 +269,7 @@ function PendingSecretRequest(props: {
       if (typed === undefined) return;
       await send({
         type: "save",
+        remember: canUseVault && remember,
         values: Object.fromEntries(inputs.map((input, index) => [input.key, typed[index] ?? ""])),
       });
     });
@@ -275,17 +302,26 @@ function PendingSecretRequest(props: {
           ) : null}
         </View>
       ) : null}
-      {sources.length > 0 ? (
+      {sources.length > 0 || (canUseVault && !multiple) ? (
         <View layout={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
           <Chip
             label={m(msg({ context: "noun, enter the secret value directly" })`Value`)}
-            selected={source === null}
+            selected={!choosing && source === null}
             disabled={submitting}
             onPress={() => {
+              setEntries(null);
               setSourceId(null);
               setError(null);
             }}
           />
+          {canUseVault && !multiple && (
+            <Chip
+              label={m(msg("Use saved secret"))}
+              selected={choosing}
+              disabled={submitting}
+              onPress={() => void loadSaved()}
+            />
+          )}
           {sources.map((candidate) => (
             <Chip
               key={candidate.id}
@@ -293,6 +329,7 @@ function PendingSecretRequest(props: {
               selected={candidate.id === source?.id}
               disabled={submitting}
               onPress={() => {
+                setEntries(null);
                 setSourceId(candidate.id);
                 setError(null);
               }}
@@ -300,7 +337,17 @@ function PendingSecretRequest(props: {
           ))}
         </View>
       ) : null}
-      {source === null ? null : (
+      {choosing ? (
+        entries.map((entry) => (
+          <Chip
+            key={entry.id}
+            label={entry.hint ? `${entry.name} · ${entry.hint}` : entry.name}
+            selected={entry.id === selectedId}
+            disabled={submitting}
+            onPress={() => setSelectedId(entry.id)}
+          />
+        ))
+      ) : source === null ? null : (
         <RequestField
           key={source.id}
           placeholder={source.referencePlaceholder}
@@ -311,8 +358,26 @@ function PendingSecretRequest(props: {
           }}
         />
       )}
+      {canUseVault && !choosing && source === null ? (
+        <Chip
+          label={m(msg("Save for future use"))}
+          selected={remember}
+          disabled={submitting}
+          onPress={() => setRemember((current) => !current)}
+        />
+      ) : null}
       <RequestError message={error} />
-      {source === null ? (
+      {choosing ? (
+        <Button
+          label={m(msg("Save securely"))}
+          tone="primary"
+          fullWidth
+          disabled={submitting || !selected}
+          onPress={() => {
+            if (selected) void guarded(() => send({ type: "vault", id: selected.id }));
+          }}
+        />
+      ) : source === null ? (
         <Button
           label={multiple ? m(msg("Enter values securely")) : m(msg("Enter securely"))}
           icon="lock"

@@ -578,6 +578,11 @@ export function summarizeT3ToolCalls(
           );
       break;
     }
+    case "project-secrets":
+      label = done
+        ? resolve(msg("Accessed project secrets"))
+        : resolve(msg("Tried to access project secrets"));
+      break;
     case "secret-request": {
       const count = selected.length;
       label = done

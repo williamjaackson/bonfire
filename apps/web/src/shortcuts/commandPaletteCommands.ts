@@ -106,6 +106,12 @@ export function installCommandPaletteCommands(
         const { theme, themeHalves, resolvedTheme } = getThemeSnapshot();
         toggleThemeEditorForTheme({ theme, themeHalves, initialAppearance: resolvedTheme });
       },
+      "vault.open": (event) => {
+        consume(event);
+        if (event.repeat || router.state.location.pathname === "/vault") return;
+        dispatchCommandPalette({ _tag: "SetOpen", open: false });
+        void router.navigate({ to: "/vault" });
+      },
       "usage.open": (event) => {
         consume(event);
         if (event.repeat) return;

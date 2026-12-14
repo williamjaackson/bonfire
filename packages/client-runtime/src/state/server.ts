@@ -2665,6 +2665,18 @@ export function createServerEnvironmentAtoms<R, E>(
       label: "environment-data:server:check-otlp-endpoint",
       tag: WS_METHODS.serverCheckOtlpEndpoint,
     }),
+    vaultList: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:server:vault:list",
+      tag: WS_METHODS.vaultList,
+    }),
+    vaultMutate: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:server:vault:mutate",
+      tag: WS_METHODS.vaultMutate,
+    }),
+    vaultReveal: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:server:vault:reveal",
+      tag: WS_METHODS.vaultReveal,
+    }),
     checkSecretSource: createEnvironmentRpcCommand(runtime, {
       label: "environment-data:server:check-secret-source",
       tag: WS_METHODS.serverCheckSecretSource,

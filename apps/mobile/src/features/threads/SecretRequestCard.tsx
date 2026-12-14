@@ -22,6 +22,7 @@ import {
   type EnvironmentId,
   type OrchestrationV2ProjectedTurnItem,
   type SecretProviderId,
+  type VaultEntry,
 } from "@t3tools/contracts";
 import { useAtomValue } from "@effect/atom-react";
 import { useGT, useMessages } from "gt-react-native";
@@ -95,6 +96,13 @@ function PendingSecretRequestForm(props: {
   const inputs = secretRequestInputs(item, m);
   const multiple = item.fields !== undefined;
   const config = useAtomValue(serverEnvironment.configValueAtom(props.environmentId));
+  const canManage = useAtomValue(serverEnvironment.vaultMutate.permissionAtom(props.environmentId));
+  const canUseVault = config?.secretVault === true && canManage;
+  const [remember, setRemember] = useState(false);
+  const [entries, setEntries] = useState<readonly VaultEntry[] | null>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const choosing = canUseVault && !multiple && entries !== null;
+  const selected = choosing ? entries.find((entry) => entry.id === selectedId) : undefined;
   // The server accepts a reference answer only with this scope; without it the card is typed.
   const canUseReferences = useEnvironmentScope(props.environmentId, AuthProvidersManageScope);
   // A reference answers one value, so a card with fields is always typed.
@@ -112,6 +120,23 @@ function PendingSecretRequestForm(props: {
   const inFlight = useRef(false);
   const inputRefs = useRef<Array<SecretTextInputHandle | null>>([]);
 
+  const list = useAtomCommand(serverEnvironment.vaultList, {
+    reportFailure: false,
+    reportDefect: false,
+  });
+  const loadSaved = async () => {
+    setSubmitting(true);
+    setError(null);
+    const result = await list({ environmentId: props.environmentId, input: {} });
+    setSubmitting(false);
+    if (result._tag !== "Success") setError(gt`Could not load saved secrets.`);
+    else if (result.value.length === 0) setError(gt`No saved secrets`);
+    else {
+      setSourceId(null);
+      setSelectedId(null);
+      setEntries(result.value);
+    }
+  };
   const send = async (reply: SecretRequestReply) => {
     const input = secretRequestAnswerInput(item, reply);
     if (input === null || inFlight.current) return;
@@ -136,16 +161,19 @@ function PendingSecretRequestForm(props: {
     }
   };
   const save = (typed: Readonly<Record<string, string>>) => {
-    if (source === null) {
-      void send({ type: "save", values: typed });
+    if (choosing) {
+      if (selected) void send({ type: "vault", id: selected.id });
+    } else if (source === null) {
+      void send({ type: "save", values: typed, remember: canUseVault && remember });
     } else if (secretRequestReference(source, reference) === undefined) {
       setError(source.invalidReferenceMessage);
     } else {
       void send({ type: "reference", source, reference });
     }
   };
-  const canSave =
-    source === null
+  const canSave = choosing
+    ? selected !== undefined
+    : source === null
       ? secretRequestAnswerInput(item, { type: "save", values }) !== null
       : reference.trim().length > 0;
   const link = secretRequestLink(item);
@@ -178,18 +206,27 @@ function PendingSecretRequestForm(props: {
           ) : null}
         </View>
       ) : null}
-      {sources.length > 0 ? (
+      {sources.length > 0 || (canUseVault && !multiple) ? (
         <View className="flex-row flex-wrap gap-2">
           <Chip
             label={gt({ context: "noun, enter the secret value directly" })`Value`}
             size="small"
-            selected={source === null}
+            selected={!choosing && source === null}
             disabled={submitting}
             onPress={() => {
+              setEntries(null);
               setSourceId(null);
               setError(null);
             }}
           />
+          {canUseVault && !multiple && (
+            <Chip
+              label={gt`Use saved secret`}
+              selected={choosing}
+              disabled={submitting}
+              onPress={() => void loadSaved()}
+            />
+          )}
           {sources.map((candidate) => (
             <Chip
               key={candidate.id}
@@ -198,6 +235,7 @@ function PendingSecretRequestForm(props: {
               selected={candidate.id === source?.id}
               disabled={submitting}
               onPress={() => {
+                setEntries(null);
                 setSourceId(candidate.id);
                 setError(null);
               }}
@@ -205,7 +243,17 @@ function PendingSecretRequestForm(props: {
           ))}
         </View>
       ) : null}
-      {source === null ? (
+      {choosing ? (
+        entries.map((entry) => (
+          <Chip
+            key={entry.id}
+            label={entry.hint ? `${entry.name} · ${entry.hint}` : entry.name}
+            selected={entry.id === selectedId}
+            disabled={submitting}
+            onPress={() => setSelectedId(entry.id)}
+          />
+        ))
+      ) : source === null ? (
         inputs.map((input, index) => {
           const last = index === inputs.length - 1;
           const field = (
@@ -259,6 +307,14 @@ function PendingSecretRequestForm(props: {
           onSubmitEditing={() => save(values)}
         />
       )}
+      {canUseVault && !choosing && source === null ? (
+        <Chip
+          label={gt`Save for future use`}
+          selected={remember}
+          disabled={submitting}
+          onPress={() => setRemember((current) => !current)}
+        />
+      ) : null}
       {error !== null ? (
         <Text
           accessibilityRole="alert"

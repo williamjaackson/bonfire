@@ -26,6 +26,8 @@ import {
   type OrchestratorMcpDelegateTaskInput,
   type OrchestratorMcpDelegateTaskResult,
   type OrchestratorMcpDeleteScheduledTaskInput,
+  type ProjectSecretsInput,
+  type ProjectSecretsResult,
   type OrchestratorMcpRequestSecretInput,
   type OrchestratorMcpRequestSecretResult,
   type OrchestratorMcpDeleteScheduledTaskResult,
@@ -247,6 +249,10 @@ export interface OrchestratorMcpServiceShape {
     scope: McpInvocationScope,
     input: OrchestratorMcpDeleteScheduledTaskInput,
   ) => Effect.Effect<OrchestratorMcpDeleteScheduledTaskResult, OrchestratorMcpFailure>;
+  readonly projectSecrets: (
+    scope: McpInvocationScope,
+    input: ProjectSecretsInput,
+  ) => Effect.Effect<ProjectSecretsResult, OrchestratorMcpFailure>;
   /** Only status reaches the agent, never this value. */
   readonly requestSecret: (
     scope: McpInvocationScope,
@@ -2879,6 +2885,34 @@ const make = Effect.gen(function* () {
         return { scheduledTaskId: existing.id, deleted: true };
       },
     ),
+    projectSecrets: Effect.fn("OrchestratorMcpService.projectSecrets")(function* (scope, request) {
+      const { scope: caller, parent } = yield* loadThreadCaller(scope, "project_secrets");
+      const run = ThreadManagementService.latestActiveRun(parent);
+      if (
+        scope.client !== undefined ||
+        parent.thread.linkOrigin !== undefined ||
+        parent.thread.archivedAt !== null ||
+        parent.thread.runtimeMode !== "full-access" ||
+        parent.thread.interactionMode !== "default" ||
+        (scope.runtimeModeCeiling !== undefined && scope.runtimeModeCeiling !== "full-access") ||
+        run === undefined ||
+        run.rootNodeId === null ||
+        run.providerInstanceId !== caller.thread.providerInstanceId
+      ) {
+        return yield* failure(
+          "capability_denied",
+          "Saved secrets require an active local full-access thread in default mode. Use request_secret for a private card.",
+        );
+      }
+      return yield* secretRequests
+        .projectSecrets({
+          threadId: caller.thread.threadId,
+          projectId: parent.thread.projectId,
+          requestId: yield* random.uuidV4(),
+          request,
+        })
+        .pipe(Effect.mapError((error) => failure("orchestration_error", error.message)));
+    }),
     requestSecret: Effect.fn("OrchestratorMcpService.requestSecret")(function* (scope, input) {
       const { scope: threadScope, parent } = yield* loadThreadCaller(scope, "request_secret");
       const threadId = threadScope.thread.threadId;
