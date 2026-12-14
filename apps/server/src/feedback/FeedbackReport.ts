@@ -165,6 +165,7 @@ const T3_CLI_COMMANDS: ReadonlyArray<string> = [
   "bonfire thread start",
   "bonfire thread send",
   "bonfire thread show",
+  "bonfire thread configure",
   "bonfire feedback",
   "bonfire feedback list",
   "bonfire workflow",
@@ -222,7 +223,7 @@ export type FeedbackReport = typeof FeedbackReport.Type;
 
 // The shared resolver knows the presented tools; the prefix covers the rest, such as these.
 // Codex also registers `t3-code-direct` for Bonfire tools it keeps out of Code Mode.
-const T3_PREFIX = /^(?:mcp__t3[-_]?code(?:[-_]direct)?__|t3[-_]?code(?:[-_]direct)?[.:/])/iu;
+const T3_PREFIX = /^(?:mcp[-_]{1,2})?t3[-_]?code(?:[-_]direct)?(?:_{1,2}|[.:/])/iu;
 
 /** The bare name of a registered Bonfire tool however a provider prefixed it, else undefined. */
 export const resolveT3ToolName = (name: string, toolNames: ReadonlyArray<string>) => {

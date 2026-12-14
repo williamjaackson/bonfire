@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// @effect-diagnostics nodeBuiltinImport:off globalConsole:off - A one-shot maintenance script; synchronous Node APIs keep it small.
+// oxlint-disable effecttsgo/node-builtin-import, effecttsgo/global-console -- A one-shot maintenance script; synchronous Node APIs keep it small.
 // A GT catalog key is a hash of the English text, and forklift.yaml's `forbid` rules rename
 // upstream's product in that text. `gt generate` alone would give each renamed string a new key
 // holding English. This asks it for the new keys, then swaps them in where the old ones were.

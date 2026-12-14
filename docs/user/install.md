@@ -34,7 +34,7 @@ If `bonfire` reports a server is already running, connect with `bonfire pair` or
 
 Build the desktop app from source; unsigned builds are written to `release/` ([Desktop artifacts](../operations/00_development.md#desktop-artifacts)).
 
-- **Linux AppImage**: `chmod +x ./Bonfire-*.AppImage && ./Bonfire-*.AppImage` (x86_64 and ARM64).
+- **Linux AppImage**: Make the file executable and run it directly (`chmod +x ./Bonfire-*.AppImage && ./Bonfire-*.AppImage`, x86_64 and ARM64). Extracted copies cannot update themselves. If you already extracted the app, point your shortcut to the original AppImage.
 
 ### The `bonfire` command
 

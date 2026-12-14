@@ -42,20 +42,6 @@ const rasterize = (layer: string, svg: string, width: number, height = width) =>
     catch: (cause) => new AndroidIconRenderError({ layer, cause }),
   });
 
-const composite = (
-  layer: string,
-  base: Buffer,
-  overlays: ReadonlyArray<{ input: Buffer; left?: number; top?: number }>,
-) =>
-  Effect.tryPromise({
-    try: () =>
-      sharp(base)
-        .composite([...overlays])
-        .png()
-        .toBuffer(),
-    catch: (cause) => new AndroidIconRenderError({ layer, cause }),
-  });
-
 const solidCanvas = (layer: string, size: number, background: string) =>
   Effect.tryPromise({
     try: () =>
