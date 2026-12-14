@@ -22,22 +22,29 @@ const decode = Schema.decodeUnknownOption(codec);
 const encode = Schema.encodeEffect(codec);
 const storeName = "vault-v1";
 const algorithm = Aead.aes256Gcm;
-const metadata = ({ id, name, hint, projectId }: StoredEntry): VaultEntry => ({
+const sharedWith = (entry: VaultEntry, projectId: ProjectId) =>
+  entry.projectId === null ? entry.serverWide === true : entry.projectId === projectId;
+
+const metadata = ({ id, name, hint, projectId, serverWide }: StoredEntry): VaultEntry => ({
   id,
   name,
   hint,
   projectId,
+  ...(serverWide && { serverWide }),
 });
 
 export class SecretVault extends Context.Service<
   SecretVault,
   {
-    readonly list: () => Effect.Effect<readonly VaultEntry[], SecretVaultError>;
+    readonly list: (
+      projectId?: ProjectId,
+    ) => Effect.Effect<readonly VaultEntry[], SecretVaultError>;
     readonly mutate: (
       input: VaultMutation,
     ) => Effect.Effect<readonly VaultEntry[], SecretVaultError>;
     readonly remember: (
       values: ReadonlyArray<{ name: string; value: string }>,
+      serverWide?: true,
     ) => Effect.Effect<readonly string[], SecretVaultError>;
     readonly reveal: (id: string, projectId?: ProjectId) => Effect.Effect<string, SecretVaultError>;
   }
@@ -80,60 +87,69 @@ const make = Effect.gen(function* () {
     bytes.set(encrypted, nonce.length);
     yield* store.set(storeName, bytes).pipe(Effect.mapError(unavailable));
   });
-  const list = Effect.fn("SecretVault.list")(function* () {
-    return (yield* read()).map(metadata);
+  const list = Effect.fn("SecretVault.list")(function* (projectId?: ProjectId) {
+    const entries = yield* read();
+    return (
+      projectId === undefined ? entries : entries.filter((entry) => sharedWith(entry, projectId))
+    ).map(metadata);
   });
   const reveal = Effect.fn("SecretVault.reveal")(function* (id: string, projectId?: ProjectId) {
     const entry = (yield* read()).find((row) => row.id === id);
-    if (!entry || (projectId !== undefined && entry.projectId !== projectId)) {
+    if (!entry || (projectId !== undefined && !sharedWith(entry, projectId))) {
       return yield* new SecretVaultError({ reason: "missing" });
     }
     return entry.value;
   });
   const mutate = Effect.fn("SecretVault.mutate")(function* (input: VaultMutation) {
     const entries = [...(yield* read())];
-    if (input.type === "create") {
-      entries.push({
+    const index =
+      input.type === "create" ? entries.length : entries.findIndex((row) => row.id === input.id);
+    if (index < 0) return yield* new SecretVaultError({ reason: "missing" });
+    if (input.type === "delete") {
+      entries.splice(index, 1);
+    } else {
+      const value = input.value ?? entries[index]?.value;
+      if (value === undefined) return yield* new SecretVaultError({ reason: "missing" });
+      // Rotate the handle on every edit so old references cannot pick up a replacement.
+      entries[index] = {
         id: yield* random.uuidV4(),
         name: input.name,
         hint: input.hint,
         projectId: input.projectId,
-        value: input.value,
-      });
-    } else {
-      const index = entries.findIndex((row) => row.id === input.id);
-      const previous = entries[index];
-      if (!previous) return yield* new SecretVaultError({ reason: "missing" });
-      if (input.type === "delete") entries.splice(index, 1);
-      // Rotate the handle on every edit. Stale clients and previously issued references must
-      // never silently pick up a replacement credential or overwrite another device's changes.
-      else
-        entries[index] = {
-          id: yield* random.uuidV4(),
-          name: input.name,
-          hint: input.hint,
-          projectId: input.projectId,
-          value: input.value ?? previous.value,
-        };
+        ...(input.projectId === null && input.serverWide && { serverWide: input.serverWide }),
+        value,
+      };
     }
     yield* write(entries);
     return entries.map(metadata);
   }, lock.withPermits(1));
   const remember: SecretVault["Service"]["remember"] = Effect.fn("SecretVault.remember")(function* (
     values,
+    serverWide,
   ) {
     const entries = [...(yield* read())];
     const ids: string[] = [];
     for (const { name, value } of values) {
       const label = name.trim().slice(0, 120).trim();
       const previous = entries.find(
-        (row) => row.name === label && row.value === value && row.projectId === null,
+        (row) =>
+          row.name === label &&
+          row.value === value &&
+          row.projectId === null &&
+          row.serverWide === serverWide,
       );
       if (previous) {
         ids.push(previous.id);
       } else {
         const id = yield* random.uuidV4();
-        entries.push({ id, name: label, value, hint: "", projectId: null });
+        entries.push({
+          id,
+          name: label,
+          value,
+          hint: "",
+          projectId: null,
+          ...(serverWide && { serverWide }),
+        });
         ids.push(id);
       }
     }

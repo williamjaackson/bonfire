@@ -12,6 +12,7 @@ import {
   secretRequestValue,
   type SecretRequestInput,
   type SecretRequestItem,
+  type RememberSecret,
   type SecretRequestReply,
   type SecretRequestSource,
 } from "@t3tools/client-runtime/secret-request";
@@ -114,16 +115,6 @@ function HostLink(props: { readonly href: string; readonly host: string }) {
   );
 }
 
-function useSecretRequestSources(environmentId: EnvironmentId) {
-  const config = useAtomValue(serverEnvironment.configValueAtom(environmentId));
-  const messages = useMessages();
-  // The server accepts a reference answer only with this scope; without it the card is typed.
-  const canUseReferences = useEnvironmentScope(environmentId, AuthProvidersManageScope);
-  return canUseReferences && hasFeatureFlag(config, "secretProviders")
-    ? secretRequestSources(config, config?.settings.secretProviders ?? {}, messages)
-    : NO_SOURCES;
-}
-
 function PendingSecretRequestForm(props: {
   readonly environmentId: EnvironmentId;
   readonly item: SecretRequestItem;
@@ -141,13 +132,11 @@ function PendingSecretRequestForm(props: {
   });
   const gt = useGT();
   const multiple = item.fields !== undefined;
-  const supportsVault = useAtomValue(
-    serverEnvironment.configValueAtom(props.environmentId),
-    (config) => config?.secretVault === true,
-  );
+  const config = useAtomValue(serverEnvironment.configValueAtom(props.environmentId));
+  const supportsServerWide = config?.serverWideSecrets === true;
   const canManage = useAtomValue(serverEnvironment.vaultMutate.permissionAtom(props.environmentId));
-  const canUseVault = supportsVault && canManage;
-  const [remember, setRemember] = useState(false);
+  const canUseVault = config?.secretVault === true && canManage;
+  const [remember, setRemember] = useState<RememberSecret>(false);
   const [saved, setSaved] = useState<VaultEntry | null>(null);
   const [entries, setEntries] = useState<readonly VaultEntry[] | null>(null);
   const list = useAtomCommand(serverEnvironment.vaultList, {
@@ -163,8 +152,11 @@ function PendingSecretRequestForm(props: {
     else setError(gt`Could not load saved secrets.`);
   };
   // A reference answers one value, so a card with fields is always typed.
-  const configuredSources = useSecretRequestSources(props.environmentId);
-  const sources = multiple ? NO_SOURCES : configuredSources;
+  const canUseReferences = useEnvironmentScope(props.environmentId, AuthProvidersManageScope);
+  const sources =
+    !multiple && canUseReferences && hasFeatureFlag(config, "secretProviders")
+      ? secretRequestSources(config, config?.settings.secretProviders ?? {}, messages)
+      : NO_SOURCES;
   const [sourceId, setSourceId] = useState<SecretProviderId | null>(null);
   const source = sources.find((candidate) => candidate.id === sourceId) ?? null;
   const [values, setValues] = useState<Readonly<Record<string, string>>>({});
@@ -176,6 +168,9 @@ function PendingSecretRequestForm(props: {
   const inputId = (index: number) => `${formId}-${index}`;
   const describedBy = error !== null ? `${privacyId} ${errorId}` : privacyId;
   const useSaved = canUseVault && saved !== null;
+  const serverWide = useSaved
+    ? saved.serverWide === true
+    : canUseVault && supportsServerWide && remember === "server" && source === null;
   const canSave =
     useSaved ||
     (source === null
@@ -215,7 +210,11 @@ function PendingSecretRequestForm(props: {
     if (useSaved) {
       void send({ type: "vault", id: saved.id });
     } else if (source === null) {
-      void send({ type: "save", values, remember: canUseVault && remember });
+      void send({
+        type: "save",
+        values,
+        remember: serverWide ? "server" : canUseVault && remember && "manual",
+      });
     } else if (secretRequestReference(source, reference) === undefined) {
       setError(source.invalidReferenceMessage);
     } else {
@@ -224,7 +223,7 @@ function PendingSecretRequestForm(props: {
   };
 
   const reason = secretRequestReasonParts(item);
-  const privacyNote = secretRequestPrivacyNote(item, messages);
+  const privacyNote = secretRequestPrivacyNote(item, messages, serverWide);
   const prefix = !multiple && VARIABLE_NAME.test(item.label) ? item.label : null;
   const field = (input: SecretRequestInput, index: number) => (
     <SecretRequestField
@@ -284,7 +283,9 @@ function PendingSecretRequestForm(props: {
           >
             <span className="flex min-h-6 cursor-pointer items-center gap-1.5 px-1 text-xs text-muted-foreground hover:text-foreground">
               <ShieldCheckIcon className="size-3.5 shrink-0" aria-hidden />
-              <span className="truncate">{secretRequestPrivacyLabel(item, messages)}</span>
+              <span className="truncate">
+                {secretRequestPrivacyLabel(item, messages, serverWide)}
+              </span>
             </span>
           </PopoverTrigger>
           <PopoverPopup
@@ -381,10 +382,26 @@ function PendingSecretRequestForm(props: {
         {canUseVault && (
           <div className="flex flex-wrap items-center gap-3">
             {!useSaved && source === null && (
-              <label className="flex items-center gap-2 text-xs">
-                <Checkbox checked={remember} disabled={submitting} onCheckedChange={setRemember} />
-                <T>Save for future use</T>
-              </label>
+              <>
+                <label className="flex items-center gap-2 text-xs">
+                  <Checkbox
+                    checked={!!remember}
+                    disabled={submitting}
+                    onCheckedChange={(checked) => setRemember(checked ? "manual" : false)}
+                  />
+                  <T>Save for future use</T>
+                </label>
+                {remember && supportsServerWide && (
+                  <label className="flex items-center gap-2 text-xs">
+                    <Checkbox
+                      checked={serverWide}
+                      disabled={submitting}
+                      onCheckedChange={(checked) => setRemember(checked ? "server" : "manual")}
+                    />
+                    <T>Allow automatic use anywhere on this server</T>
+                  </label>
+                )}
+              </>
             )}
             {!multiple && (
               <Menu

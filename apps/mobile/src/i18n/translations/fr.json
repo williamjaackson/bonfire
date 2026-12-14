@@ -14256,8 +14256,11 @@
   "b3503a49864a6451": "Impossible de charger les secrets enregistrés.",
   "b20423284940fd60": "Aucun secret enregistré",
   "18fbdeb73a8747ba": "Utiliser un secret enregistré",
+  "00554878422402ad": "Accès sur tout le serveur",
+  "7eba6566b46f4e4d": "L’utilisation automatique permet aux agents ayant un accès complet sur ce serveur de lire les valeurs enregistrées dans des commandes sans demander votre accord.",
+  "d222bb768e37beea": "Autoriser l’utilisation automatique",
   "3cc556377d6373fb": "Enregistrer pour plus tard",
   "042b498c58dc4402": "Coffre-fort",
-  "f654b0be2a5d3d11": "Accès aux secrets du projet",
-  "99c1805142c422c3": "Tentative d’accès aux secrets du projet"
+  "450c3fd83cf661ef": "Accès aux secrets enregistrés",
+  "fe82da384cd41ad6": "Tentative d’accès aux secrets enregistrés"
 }

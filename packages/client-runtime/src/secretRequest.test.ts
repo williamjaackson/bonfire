@@ -63,6 +63,17 @@ describe("secretRequestAnswerInput", () => {
     expect(
       secretRequestAnswerInput(login as never, { type: "save", values: { email: "a@acme.dev" } }),
     ).toBe(null);
+    for (const remember of ["manual", "server"] as const) {
+      const values = { email: "a@acme.dev", password: " pw " };
+      expect(secretRequestAnswerInput(login as never, { type: "save", values, remember })).toEqual({
+        ...ids,
+        answer: {
+          type: "saveForFuture",
+          values,
+          ...(remember === "server" && { serverWide: true }),
+        },
+      });
+    }
     // An unset field named like an Object.prototype member is empty, not that member.
     const named = { ...single, fields: [{ name: "constructor", label: "Key" }] } as const;
     expect(secretRequestAnswerInput(named as never, { type: "save", values: {} })).toBe(null);

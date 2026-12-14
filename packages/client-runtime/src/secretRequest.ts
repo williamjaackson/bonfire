@@ -22,25 +22,35 @@ export type SecretRequestItem = Extract<
 export const secretRequestPrivacyLabel = (
   item: Pick<SecretRequestItem, "delivery">,
   resolve: M = mFallback,
+  serverWide = false,
 ) =>
-  item.delivery === "file"
-    ? resolve(msg("Agent access for 24h"))
-    : resolve(msg("Hidden from agent"));
+  serverWide
+    ? resolve(msg("Server-wide access"))
+    : item.delivery === "file"
+      ? resolve(msg("Agent access for 24h"))
+      : resolve(msg("Hidden from agent"));
 
 /** A `file` request lets the agent's commands read the value, so its card must not promise more. */
 export const secretRequestPrivacyNote = (
   item: Pick<SecretRequestItem, "delivery" | "fields">,
   resolve: M = mFallback,
+  serverWide = false,
 ) =>
-  item.delivery !== "file"
-    ? resolve(msg("Stored securely, never shown to the agent"))
-    : item.fields === undefined
-      ? resolve(
-          msg("Kept out of chat, in a private file this agent's commands can read for 24 hours"),
-        )
-      : resolve(
-          msg("Kept out of chat, in private files this agent's commands can read for 24 hours"),
-        );
+  serverWide
+    ? resolve(
+        msg(
+          "Automatic use lets full-access agents anywhere on this server read saved values in commands without asking.",
+        ),
+      )
+    : item.delivery !== "file"
+      ? resolve(msg("Stored securely, never shown to the agent"))
+      : item.fields === undefined
+        ? resolve(
+            msg("Kept out of chat, in a private file this agent's commands can read for 24 hours"),
+          )
+        : resolve(
+            msg("Kept out of chat, in private files this agent's commands can read for 24 hours"),
+          );
 const SECRET_REQUEST_DEFAULT_PLACEHOLDER = msg("Paste the secret");
 
 export interface SecretRequestInput {
@@ -296,12 +306,14 @@ export function secretRequestReference(
 export const secretRequestValue = (values: Readonly<Record<string, string>>, key: string) =>
   Object.hasOwn(values, key) ? (values[key] ?? "") : "";
 
+export type RememberSecret = false | "manual" | "server";
+
 export type SecretRequestReply =
   | { readonly type: "vault"; readonly id: string }
   /** Keyed by `SecretRequestInput.key`. */
   | {
       readonly type: "save";
-      readonly remember?: boolean;
+      readonly remember?: RememberSecret;
       readonly values: Readonly<Record<string, string>>;
     }
   /** Single-value cards only: the server reads it through `source`. */
@@ -327,19 +339,20 @@ export function secretRequestAnswerInput(
     (input) => [input.key, secretRequestValue(answer.values, input.key)] as const,
   );
   if (entries.some(([, value]) => value.trim().length === 0)) return null;
+  const grant = answer.remember === "server" ? { serverWide: true as const } : {};
   if (item.fields === undefined) {
     const secret = entries[0]?.[1] ?? "";
     return {
       ...base,
       answer: answer.remember
-        ? { type: "saveForFuture", secret }
+        ? { type: "saveForFuture", ...grant, secret }
         : { type: "save", secret: secret.trim() },
     };
   }
   return {
     ...base,
     answer: answer.remember
-      ? { type: "saveForFuture", values: Object.fromEntries(entries) }
+      ? { type: "saveForFuture", ...grant, values: Object.fromEntries(entries) }
       : {
           type: "save",
           values: Object.fromEntries(entries.map(([key, value]) => [key, value.trim()])),

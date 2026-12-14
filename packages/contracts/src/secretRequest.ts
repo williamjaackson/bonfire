@@ -26,9 +26,14 @@ export const SecretRequestAnswerInput = Schema.Struct({
       type: Schema.Literal("save"),
       values: Schema.Record(Schema.String, TrimmedNonEmptyString),
     }),
-    Schema.Struct({ type: Schema.Literal("saveForFuture"), secret: VaultValue }),
     Schema.Struct({
       type: Schema.Literal("saveForFuture"),
+      serverWide: Schema.optionalKey(Schema.Literal(true)),
+      secret: VaultValue,
+    }),
+    Schema.Struct({
+      type: Schema.Literal("saveForFuture"),
+      serverWide: Schema.optionalKey(Schema.Literal(true)),
       values: Schema.Record(Schema.String, VaultValue),
     }),
     Schema.Struct({ type: Schema.Literal("vault"), id: VaultEntryId }),

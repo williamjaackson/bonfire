@@ -626,6 +626,41 @@ it.effect(
     ),
 );
 
+it.effect("server-wide grants reach No project while references stay scoped and revocable", () =>
+  withService(({ service }) =>
+    Effect.gen(function* () {
+      const scratch = ProjectId.make("scratch");
+      const lookup = { threadId, projectId: scratch, requestId: "scratch", request: {} };
+      const details = { name: "Staging", hint: "Deploy", projectId: null };
+      const [manual] = yield* service.mutateVault({ type: "create", ...details, value: "private" });
+      if (!manual) return assert.fail("missing manual entry");
+      yield* service.answer({
+        threadId,
+        turnItemId,
+        answer: { type: "saveForFuture", secret: "shared", serverWide: true },
+      });
+      const [, shared] = yield* service.listVault();
+      if (!shared) return assert.fail("missing shared entry");
+      for (const caller of [projectId, scratch]) {
+        assert.deepEqual(yield* service.projectSecrets({ ...lookup, projectId: caller }), {
+          secrets: [{ id: shared.id, name: shared.name, hint: shared.hint }],
+        });
+      }
+      yield* service.projectSecrets({ ...lookup, request: { id: manual.id } }).pipe(Effect.flip);
+      const request = { ...lookup, request: { id: shared.id } };
+      const issued = yield* service.projectSecrets(request);
+      if (!("secretRef" in issued)) return assert.fail("missing ref");
+      yield* service.consume({ ref: issued.secretRef, projectId }).pipe(Effect.flip);
+      assert.equal(yield* service.consume({ ref: issued.secretRef, projectId: scratch }), "shared");
+      const next = yield* service.projectSecrets({ ...request, requestId: "second" });
+      if (!("secretRef" in next)) return assert.fail("missing ref");
+      yield* service.mutateVault({ type: "update", id: shared.id, ...details, projectId });
+      yield* service.consume({ ref: next.secretRef, projectId: scratch }).pipe(Effect.flip);
+      assert.deepEqual(yield* service.projectSecrets(lookup), { secrets: [] });
+    }),
+  ),
+);
+
 it.effect("remembering a login keeps each field private and retries do not duplicate it", () =>
   withService(
     ({ service, dispatched, stored }) =>
@@ -645,6 +680,10 @@ it.effect("remembering a login keeps each field private and retries do not dupli
           yield* Effect.forEach(entries, (entry) => service.revealVault(entry.id)),
           Object.values(answer.values),
         );
+        assert.deepEqual(
+          yield* service.projectSecrets({ threadId, projectId, requestId: "list", request: {} }),
+          { secrets: [] },
+        );
         assert.isFalse(JSON.stringify(dispatched).includes("example-password"));
         assert.isFalse(valuesOf(stored).some((bytes) => bytes.includes("example-password")));
       }),
@@ -659,7 +698,7 @@ it.effect("remembering a login keeps each field private and retries do not dupli
   ),
 );
 
-it.effect("a project grant delivers the exact secret only to a private file", () =>
+it.effect("widening a project grant permits file delivery in No project", () =>
   Effect.gen(function* () {
     const fs = yield* FileSystem.FileSystem;
     const directory = yield* fs.makeTempDirectoryScoped({ prefix: "vault-files-test-" });
@@ -680,7 +719,18 @@ it.effect("a project grant delivers the exact secret only to a private file", ()
           yield* service
             .projectSecrets({ ...input, projectId: ProjectId.make("other") })
             .pipe(Effect.flip);
-          const result = yield* service.projectSecrets(input);
+          const [shared] = yield* service.mutateVault({
+            ...entry,
+            type: "update",
+            projectId: null,
+            serverWide: true,
+          });
+          if (!shared) return assert.fail("missing shared entry");
+          const result = yield* service.projectSecrets({
+            ...input,
+            projectId: ProjectId.make("scratch"),
+            request: { ...request, id: shared.id },
+          });
           if (!("file" in result)) return assert.fail("missing file");
           assert.equal(yield* fs.readFileString(result.file), value);
           if ((yield* HostProcess.Platform) !== "win32") {

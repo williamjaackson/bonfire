@@ -197,6 +197,7 @@ const make = Effect.gen(function* () {
                 : `${item.label} · ${item.fields?.[index]?.label ?? field}`,
             value,
           })),
+          answer.serverWide,
         )
         .pipe(Effect.mapError(vaultFailure));
       return ids.map((vaultId, index) => ({
@@ -457,11 +458,9 @@ const make = Effect.gen(function* () {
     "SecretRequests.projectSecrets",
   )(function* ({ projectId, threadId, requestId, request }) {
     if (request.id === undefined) {
-      const entries = yield* vault.list().pipe(Effect.mapError(vaultFailure));
+      const entries = yield* vault.list(projectId).pipe(Effect.mapError(vaultFailure));
       return {
-        secrets: entries
-          .filter((entry) => entry.projectId === projectId)
-          .map(({ id, name, hint }) => ({ id, name, hint })),
+        secrets: entries.map(({ id, name, hint }) => ({ id, name, hint })),
       };
     }
     const value = yield* vault.reveal(request.id, projectId).pipe(Effect.mapError(vaultFailure));
