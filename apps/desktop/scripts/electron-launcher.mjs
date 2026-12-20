@@ -18,7 +18,7 @@ const APP_BUNDLE_ID = isDevelopment
   ? `io.github.williamjaackson.bonfire.dev.${devBundleIdSuffix || "local"}`
   : "io.github.williamjaackson.bonfire";
 const APP_PROTOCOL_SCHEMES = isDevelopment ? ["bonfire-dev"] : ["bonfire"];
-const LAUNCHER_VERSION = 20;
+const LAUNCHER_VERSION = 22;
 const developmentMacIconPngPath = NodePath.join(
   repoRoot,
   "assets",

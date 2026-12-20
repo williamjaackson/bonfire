@@ -19,11 +19,11 @@ Bonfire Connect sends connection timings, request paths, environment/thread IDs,
 
 ## Agent feedback
 
-Optional tool for agents to report Bonfire bugs or missing capabilities. Configure in **Settings → Labs → Agent feedback**:
+Ask your agent to report a Bonfire bug or missing capability to the Bonfire team. Choose how reports are sent in **Settings → Maintenance → Agent feedback**.
 
-- **Off** (default): Feedback tools and `bonfire feedback` are disabled.
-- **When I ask**: Agents submit a report only when you ask, shown as an interactive approval card before anything leaves your machine.
-- **Automatic**: Also sends minimal automated reports (problem kind + tool/command name only—no text or conversation) when an agent hits a Bonfire tool failure; enables `bonfire feedback` CLI reporting (up to 10/hour).
+- **When I ask** (default) shows you a report when you ask for one. Nothing is sent until you approve it.
+- **Off** disables feedback tools and `bonfire feedback`.
+- **Automatic** also lets agents report Bonfire problems on their own. These reports can include the problem kind, tool or command name, error code, provider, and model. They exclude report and conversation text. This mode enables `bonfire feedback` CLI reporting (up to 10 reports per hour).
 
 Approval cards show exact payloads (expected/actual/workaround, turn outline with no text, and optional **Include the conversation** up to 16 KB). File paths, usernames, hostnames, git remotes, and secret-like strings are scrubbed before saving, and reports use one-off random IDs. Inspect local reports with `bonfire feedback list [--json]`.
 

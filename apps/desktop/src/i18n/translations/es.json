@@ -28,18 +28,8 @@
     " está disponible. Puede incluir una corrección."
   ],
   "72dea87608e4858d": ["Actualizar a ", ["version"]],
-  "25374466d0d672cc": [
-    "Descargando ",
-    ["version"],
-    ". Bonfire se reiniciará cuando termine la descarga."
-  ],
-  "f48fbfafa9817096": [
-    "Descargando ",
-    ["version"],
-    " (",
-    ["percent"],
-    " %). Bonfire se reiniciará cuando termine la descarga."
-  ],
+  "6c20f0e321c37953": ["Descargando ", ["version"], "."],
+  "c94fd55a1205c79a": ["Descargando ", ["version"], " (", ["percent"], " %)."],
   "542df728e6d87def": "Busca actualizaciones en la página de versiones.",
   "c53bda742e62e95f": "Abrir versiones",
   "32db3861a8a123e2": "La política gestionada de tu organización impidió que Bonfire se iniciara. Envía los detalles de abajo a tu administrador de TI.",
@@ -59,21 +49,25 @@
   "c5eded890b31360c": "Bonfire usará el backend de Windows en este inicio y volverá a intentar WSL la próxima vez que se abra la app.",
   "1d2cdba7f33a334f": "No se pudo iniciar el backend de WSL",
   "9c049cabf2ff3a95": "Se usa el backend de Windows para que Bonfire pueda abrirse. Vuelve a activar el backend de WSL en Ajustes > Compartir y acceso cuando la distro de WSL esté arreglada.",
-  "7aa3f0bb98653ce4": [
+  "bb6257f485d69cf7": [
     "El servicio en segundo plano de Bonfire está usando este directorio de Bonfire (PID ",
     ["pid"],
     ", puerto ",
     ["port"],
     ", versión ",
     ["version"],
-    "). Detenlo con `bonfire service uninstall`, pasando `--base-dir` con este directorio de Bonfire, y vuelve a abrir Bonfire. También puedes definir otro T3CODE_HOME y emparejarte con el servidor en ejecución."
+    "). Detenlo con `",
+    ["command"],
+    "` y vuelve a abrir Bonfire. También puedes definir otro T3CODE_HOME y emparejarte con el servidor en ejecución."
   ],
-  "a95663d906225066": [
+  "07409f87decffe94": [
     "El servicio en segundo plano de Bonfire está usando este directorio de Bonfire (PID ",
     ["pid"],
     ", puerto ",
     ["port"],
-    "). Detenlo con `bonfire service uninstall`, pasando `--base-dir` con este directorio de Bonfire, y vuelve a abrir Bonfire. También puedes definir otro T3CODE_HOME y emparejarte con el servidor en ejecución."
+    "). Detenlo con `",
+    ["command"],
+    "` y vuelve a abrir Bonfire. También puedes definir otro T3CODE_HOME y emparejarte con el servidor en ejecución."
   ],
   "8746d6618f8f4556": [
     "Otro servidor de Bonfire (por ejemplo, `bonfire serve` o uno iniciado por SSH) está usando este directorio de Bonfire (PID ",
@@ -144,6 +138,7 @@
   "1eb4e677698f4d70": ["Bonfire ", ["version"], " es la versión más reciente disponible."],
   "bc180ba81f137d59": "Actualización disponible",
   "dce2e2cd5908a84a": "Hay una nueva versión de Bonfire disponible.",
+  "ef23a8abe654783d": ["Bonfire ", ["version"], " está disponible."],
   "8a6b75ecd7001bbd": ["Estás usando Bonfire ", ["version"], "."],
   "716c7a6c7bba40ad": "Descargar",
   "e821adbeb7085e2f": "Más tarde",
@@ -235,6 +230,10 @@
   "50423d47fe8e463f": "Esta copia no puede instalar actualizaciones. Ejecuta la AppImage directamente o instala el paquete .deb en Ubuntu o Debian.",
   "9836bb67559ddebc": "Abrir descargas",
   "9b0858a93d0e9892": "Otro servidor de Bonfire, como el servicio en segundo plano, está usando este directorio de datos, o hay configurado un servicio en segundo plano antiguo para él. Detén ese servidor o prueba `bonfire update`. Si el lanzador antiguo no puede actualizarse, ejecuta `bonfire service uninstall` y, si quieres, reinstálalo con `bonfire service install` desde una CLI actual. Usa `node apps/server/dist/bin.mjs` si falta `bonfire` o está desactualizado, y pasa `--base-dir` con el directorio de Bonfire del servicio a cada comando. Después vuelve a abrir Bonfire. También puedes definir otro T3CODE_HOME y emparejarte con el servidor en ejecución.",
-  "ef23a8abe654783d": ["Bonfire ", ["version"], " está disponible."],
+  "97275b6671b17334": [
+    "Another Bonfire server, such as the background service, is using this data directory, or an older background service is set up for it. Stop that server or try `bonfire update`. If the older launcher cannot update, run `bonfire service uninstall` and optionally reinstall with `bonfire service install` from a current CLI. Use `node apps/server/dist/bin.mjs` if `bonfire` is missing or outdated, and pass `",
+    ["flag"],
+    "` to each command. Then reopen Bonfire. You can also set a separate T3CODE_HOME and pair with the running server."
+  ],
   "9b93b3c15f62a3ed": "Use at your own risk."
 }
