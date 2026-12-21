@@ -3503,7 +3503,7 @@
     "."
   ],
   "bea831d808c58a30": "Falló la actualización del servidor:",
-  "806f44c2bf6a1aa6": "Herramientas de Bonfire",
+  "c6470bfaea83f017": "Herramientas de Bonfire",
   "4794fd5ae2302a97": ["Siempre permitidas: ", ["count"]],
   "7d58eea9b7b3617b": "No se pudieron sincronizar los datos del entorno.",
   "1f18ce565b54190e": [
@@ -3667,10 +3667,6 @@
   "b194c0c461e28712": ["Comentarios enviados a OpenAI.\n\nID del hilo: `", ["feedbackId"], "`"],
   "a1dbcb6bfbe48af8": ["No se pudieron enviar los comentarios a OpenAI.\n\n", ["errorMessage"]],
   "4f6f8b15315d1da7": "Se produjo un error.",
-  "7c3356f5c9b20257": "<1 min",
-  "be0b1613de92e6ea": [["count"], " min"],
-  "2623428ac6566efa": [["count"], " h"],
-  "0494da6b334ce1dc": [["count"], " d"],
   "99176868269d7231": "Más",
   "768276567a03861e": "Resolver",
   "9d8419ae066f8832": "Reordenar",
@@ -10112,7 +10108,7 @@
   "4d51d5885818c322": ["Desactivar ", ["server"], " para los agentes en Bonfire"],
   "34866ffe6c166212": "Desactivar",
   "f43fa890850a3e27": "Desactivado",
-  "2354a8fa6832f30f": ["Volver a activar ", ["server"], " para los agentes en Bonfire"],
+  "b5b2cee9bc346568": ["Volver a activar ", ["server"], " para los agentes en Bonfire"],
   "6e033e6754f40bdd": "Activar",
   "03266c0790a8be16": ["Sesión iniciada en ", ["server"]],
   "73b3027da3edcd96": [["server"], " necesita un inicio de sesión en Bonfire"],
@@ -17597,9 +17593,9 @@
   "30744965b7824336": "Desactivado",
   "67b629d0f2dcabdb": "Cuando lo pida",
   "7649181bd2173f19": "Automático",
-  "a0027242afc82925": "Los agentes no envían comentarios al equipo de Bonfire.",
-  "a5660eb857f3a3e2": "Cuando lo pides, los agentes te muestran un breve informe sobre Bonfire y lo envían al equipo de Bonfire si lo apruebas.",
-  "f3bab99c3035d8e4": "Los agentes también informan por su cuenta de los problemas que encuentran en Bonfire, como una herramienta de Bonfire que falla.",
+  "1b91f5a995c27027": "Los agentes no envían comentarios al equipo de Bonfire.",
+  "9ccc79a3e47bf210": "Cuando lo pides, los agentes te muestran un breve informe sobre Bonfire y lo envían al equipo de Bonfire si lo apruebas.",
+  "89f0ea322e1fe482": "Los agentes también informan por su cuenta de los problemas que encuentran en Bonfire, como una herramienta de Bonfire que falla.",
   "9d32746c0e493ffb": "Beta",
   "305873990baf4738": "Agrupa los hilos de la barra lateral en carpetas de proyecto. Los hilos fijados quedan arriba, y Pospuestos y Resueltos quedan debajo de las carpetas.",
   "36cb362e5532a52c": "Desactivar la barra lateral simple",
@@ -19180,6 +19176,7 @@
   "8093a166374c3111": "Animaciones de paneles",
   "4289aa2fe13992f5": "Idioma",
   "3ac964c639e5b2de": "Formato de hora",
+  "652e3e4292197762": "Solo cuando un hilo te necesita",
   "6a994710fa6038b8": "Notificaciones en la app",
   "34e6a30e96e3a25c": "Agrupación de proyectos",
   "c1ad7ceaf68ebad5": "Orden de proyectos",
@@ -19359,6 +19356,7 @@
   "7c0512387c3a42ea": "Estable",
   "3476687eaa175b32": "Nightly",
   "0dde92a0e2d0258a": "Última",
+  "80a5a5cada75eaa6": "Aprobaciones, preguntas y fallos. Los turnos terminados no avisan.",
   "cbf6a6bbc17e75e1": "Muestra un aviso cuando otro hilo termina, falla o necesita una respuesta o aprobación mientras la app está en primer plano.",
   "83ca942c7163904f": "Combina los repositorios coincidentes de distintos entornos.",
   "609da998ca13521e": "Orden de los proyectos en el selector de la barra lateral y en la paleta de comandos.",
@@ -21320,6 +21318,7 @@
   "6481013eafb34fdb": "pull request inactividad resolución automática fusionar cerrar barra lateral",
   "f1c5283ef348ebb4": "hilo tiempo de espera actividad barra lateral",
   "06fc34ffaa476b64": "notificación sonido alerta finalización respuesta aprobación escritorio",
+  "0aa70bdc67e51816": "notificación sonido silencio finalización terminado aprobación respuesta fallo",
   "e53926e46882fb86": "notificación aviso emergente finalización respuesta aprobación error",
   "5ac8ffe5a0115823": "locale traducción english inglés deutsch alemán español spanish français francés português portugués brasil brasileño chino 中文 japonés 日本語 coreano 한국어 ruso русский sueco swedish svenska sprache idioma langue 语言 言語 언어 язык",
   "c07429ef849c64c3": "marca de tiempo reloj configuración regional sistema navegador so 12 horas 24 horas",
@@ -21550,7 +21549,7 @@
   "20de429f218cecde": [["name"], " está sobrecargado"],
   "cc68f10e6c5a1150": "Los agentes esperan una y otra vez mientras el sistema libera memoria, así que pueden dejar de responder. Detener el agente más grande ayuda al resto.",
   "86bfd4007360f1b2": "Los agentes fallan cuando el disco se llena. Elimina los worktrees que ya no necesites.",
-  "54088d2b7b56b87b": [
+  "1b2b6ffdfd781961": [
     "Quedan ",
     ["free"],
     " donde Bonfire guarda sus datos y worktrees. Los agentes fallan cuando se llena. Elimina los worktrees que ya no necesites."
@@ -23633,7 +23632,7 @@
   "f98a3eced4876b0c": "Ocio y vida",
   "99787fcc8906b220": "Emoji",
   "9f218771174cc38d": "Monograma",
-  "d181b3bad4079daa": [
+  "4d600f35ff5c7fe3": [
     [
       "count",
       "plural",
@@ -23643,7 +23642,7 @@
       }
     ]
   ],
-  "e7c9da1231bedb7a": [
+  "bd78524a79cd06d1": [
     [
       "count",
       "plural",
@@ -23653,7 +23652,7 @@
       }
     ]
   ],
-  "99d5c1ebf7b55fa5": [
+  "12419b26586d527c": [
     [
       "status",
       "select",
@@ -23667,7 +23666,7 @@
       }
     ]
   ],
-  "7691b8f075264bbf": [
+  "823af3e112b939b7": [
     [
       "count",
       "plural",
@@ -23677,7 +23676,7 @@
       }
     ]
   ],
-  "8da6d26f2524bdc3": [
+  "c20869d26a634c56": [
     [
       "count",
       "plural",
@@ -23687,7 +23686,7 @@
       }
     ]
   ],
-  "0bbbf11cb77ddc50": [
+  "0a18429db2cd8334": [
     [
       "status",
       "select",
@@ -23762,7 +23761,7 @@
     ]
   ],
   "c9dfe145a351c5d0": "Widget de la pantalla de inicio",
-  "f50e3d0a2b067ba7": "Los widgets de la pantalla de inicio no son compatibles con esta plataforma. La próxima versión de la app de Bonfire para teléfonos podrá añadir este widget.",
+  "57998241a954164c": "Los widgets de la pantalla de inicio no son compatibles con esta plataforma. La próxima versión de la app de Bonfire para teléfonos podrá añadir este widget.",
   "a0a40e4f3b7652dd": ["Entradas del ", ["label"]],
   "6bfbb7478e35f0f6": "diccionario",
   "08af79b31299d04c": [
@@ -23837,6 +23836,128 @@
   "8077d6efcae6cf94": "Cargando issues",
   "cd87cdd348f8dc82": "No se pudieron cargar las issues",
   "8d152cc8a5489b5d": "Valor",
+  "9f42ea1a264a99bd": [
+    "Abierto ",
+    [
+      "unit",
+      "select",
+      {
+        "hours": ["hace ", ["count"], " h"],
+        "minutes": ["hace ", ["count"], " min"],
+        "now": "ahora mismo",
+        "other": ["hace ", ["count"], " d"]
+      }
+    ]
+  ],
+  "dd64ea6549b72a54": [
+    "Cerrado ",
+    [
+      "unit",
+      "select",
+      {
+        "hours": ["hace ", ["count"], " h"],
+        "minutes": ["hace ", ["count"], " min"],
+        "now": "ahora mismo",
+        "other": ["hace ", ["count"], " d"]
+      }
+    ]
+  ],
+  "0ae5631a48a3f69f": [
+    "Actualizado ",
+    [
+      "unit",
+      "select",
+      {
+        "hours": ["hace ", ["count"], " h"],
+        "minutes": ["hace ", ["count"], " min"],
+        "now": "ahora mismo",
+        "other": ["hace ", ["count"], " d"]
+      }
+    ]
+  ],
+  "9da2c420fd6b4f71": [
+    "Solicitado ",
+    [
+      "unit",
+      "select",
+      {
+        "hours": ["hace ", ["count"], " h"],
+        "minutes": ["hace ", ["count"], " min"],
+        "now": "ahora mismo",
+        "other": ["hace ", ["count"], " d"]
+      }
+    ]
+  ],
+  "6788f89a9d8b676d": [
+    "preguntado ",
+    [
+      "unit",
+      "select",
+      {
+        "hours": ["hace ", ["count"], " h"],
+        "minutes": ["hace ", ["count"], " min"],
+        "now": "ahora mismo",
+        "other": ["hace ", ["count"], " d"]
+      }
+    ]
+  ],
+  "82db057fe2984d62": [
+    "respondido ",
+    [
+      "unit",
+      "select",
+      {
+        "hours": ["hace ", ["count"], " h"],
+        "minutes": ["hace ", ["count"], " min"],
+        "now": "ahora mismo",
+        "other": ["hace ", ["count"], " d"]
+      }
+    ]
+  ],
+  "87b26e723e2264c4": [
+    "por ti, ",
+    [
+      "unit",
+      "select",
+      {
+        "hours": ["hace ", ["count"], " h"],
+        "minutes": ["hace ", ["count"], " min"],
+        "now": "ahora mismo",
+        "other": ["hace ", ["count"], " d"]
+      }
+    ]
+  ],
+  "f1acf6250b2122a1": [
+    "por ",
+    ["who"],
+    ", ",
+    [
+      "unit",
+      "select",
+      {
+        "hours": ["hace ", ["count"], " h"],
+        "minutes": ["hace ", ["count"], " min"],
+        "now": "ahora mismo",
+        "other": ["hace ", ["count"], " d"]
+      }
+    ]
+  ],
+  "0423fedc1a75d222": [
+    ["workflow"],
+    " · iniciado ",
+    [
+      "unit",
+      "select",
+      {
+        "hours": ["hace ", ["count"], " h"],
+        "minutes": ["hace ", ["count"], " min"],
+        "now": "ahora mismo",
+        "other": ["hace ", ["count"], " d"]
+      }
+    ]
+  ],
+  "945d51eefb352167": "Un invitado envió un mensaje a este hilo. Revísalo antes de posponer el hilo.",
+  "1e7db752035af50b": "Este hilo aún está iniciando un turno. Vuelve a intentarlo cuando esté en ejecución.",
   "042b498c58dc4402": "Bóveda",
   "00554878422402ad": "Acceso en todo el servidor",
   "7eba6566b46f4e4d": "El uso automático permite que los agentes con acceso completo de todo este servidor lean los valores guardados en comandos sin pedir permiso.",
@@ -23983,7 +24104,6 @@
   "441fd1aba4466f34": "El proveedor del hilo",
   "d109f7bbda29eaab": "Página siguiente",
   "d972dfeb16897b6a": "Página anterior",
-  "b5b2cee9bc346568": ["Volver a activar ", ["server"], " para los agentes en Bonfire"],
   "e676b886b3c0cbdd": "elgato hardware teclas botones macro pad macros límites de uso widgets",
   "9c4fb23cb7beeeb4": "stream deck conectar usb emparejar vincular",
   "a6e0e78fe2c5329b": "stream deck pantalla atenuar oscurecer teclas",

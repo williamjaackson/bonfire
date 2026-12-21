@@ -219,6 +219,7 @@ export function deckFaceSignature(value: DeckFace): string {
 const ATTENTION_RANK: Partial<Record<ThreadListStatus, number>> = {
   approval: 0,
   input: 1,
+  action: 1,
   request: 2,
   failed: 3,
   limited: 4,
@@ -253,6 +254,7 @@ function threadStatusFace(thread: DeckThread): Pick<DeckFace, "icon" | "tone"> {
     case "approval":
       return { icon: "shield", tone: "warning" };
     case "input":
+    case "action":
       return { icon: "question", tone: "info" };
     case "request":
       return { icon: "guest", tone: "info" };

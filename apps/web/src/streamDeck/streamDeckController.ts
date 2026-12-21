@@ -38,7 +38,8 @@ import {
 } from "@t3tools/shared/usageLimits";
 import type { AnyRouter } from "@tanstack/react-router";
 import type { AtomRegistry } from "effect/reactivity";
-import { msg } from "gt-react";
+import { mergeAnsweredUsage } from "@t3tools/client-runtime/state/usage-selection";
+import { getLocale, getMessages, type M, mSource, msg, onLocaleChange } from "gt-react";
 
 import { toastManager } from "../components/ui/toast";
 import {
@@ -52,13 +53,12 @@ import {
   subscribeClientSettings,
   persistClientSettingsUpdate,
 } from "../hooks/useSettings";
-import { m } from "../i18n/messages";
 import { newMessageId } from "../lib/utils";
 import { derivePendingApprovals, derivePendingUserInputs } from "../session-logic";
 import { environmentPresentations } from "../state/presentation";
 import { primaryServerKeybindingsAtom, serverEnvironment } from "../state/server";
 import { environmentSession, readEnvironmentScope } from "../state/session";
-import { mergeAnsweredUsage, usageStatusesAtom } from "../state/usage";
+import { usageStatusesAtom } from "../state/usage";
 import {
   environmentThreadDetails,
   environmentThreadShells,
@@ -118,6 +118,21 @@ export interface StreamDeckView {
   }>;
 }
 
+// The deck paints outside React, so it keeps the active locale's loaded catalog here.
+let m: M = mSource;
+
+function subscribeDeckMessages(listener: () => void): () => void {
+  const refresh = async () => {
+    const locale = getLocale();
+    const next = await getMessages();
+    if (locale !== getLocale()) return;
+    m = next;
+    listener();
+  };
+  void refresh();
+  return onLocaleChange(() => void refresh());
+}
+
 export function updateStreamDeckSettings(
   patch:
     | Partial<StreamDeckSettings>
@@ -129,8 +144,9 @@ export function updateStreamDeckSettings(
       current.streamDeck,
       typeof patch === "function" ? patch(current.streamDeck) : patch,
     ),
-  })).catch(() => {
-    toastManager.add({ type: "error", title: m(msg("Could not save. Try again.")) });
+  })).catch(async () => {
+    const resolve = await getMessages();
+    toastManager.add({ type: "error", title: resolve(msg("Could not save. Try again.")) });
     return null;
   });
 }
@@ -706,6 +722,7 @@ function createStreamDeckController(registry: AtomRegistry.AtomRegistry, router:
       router.subscribe("onResolved", watchActiveThread),
       subscribeDeckLogos(schedule),
       subscribeDeckChat(schedule),
+      subscribeDeckMessages(schedule),
       router.subscribe("onBeforeNavigate", () => {
         threadGesture.cancel();
         choiceMenu = null;
