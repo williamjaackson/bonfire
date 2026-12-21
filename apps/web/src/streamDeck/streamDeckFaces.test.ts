@@ -6,7 +6,7 @@ import {
   ThreadId,
   type StreamDeckKeyAction,
 } from "@t3tools/contracts";
-import { mFallback } from "gt-react";
+import { mSource } from "gt-react";
 import { describe, expect, it, vi } from "vite-plus/test";
 
 import {
@@ -89,7 +89,7 @@ const THREAD_ACTIONS: ReadonlyArray<StreamDeckKeyAction> = [
 describe("buildDeckFace", () => {
   it("lights thread keys only for a connection that may operate the thread on screen", () => {
     const lit = (state: DeckSnapshot) =>
-      THREAD_ACTIONS.map((action) => buildDeckFace(action, state, mFallback).active);
+      THREAD_ACTIONS.map((action) => buildDeckFace(action, state, mSource).active);
 
     const dark = THREAD_ACTIONS.map(() => false);
 
@@ -105,7 +105,7 @@ describe("buildDeckFace", () => {
       activeThread: activeThread({ stoppable: false }),
     });
 
-    expect(THREAD_ACTIONS.map((action) => buildDeckFace(action, idle, mFallback).active)).toEqual([
+    expect(THREAD_ACTIONS.map((action) => buildDeckFace(action, idle, mSource).active)).toEqual([
       false,
       false,
       false,
@@ -116,7 +116,7 @@ describe("buildDeckFace", () => {
   });
 
   it("turns the send key into stop while the thread runs", () => {
-    const send = (state: DeckSnapshot) => buildDeckFace({ type: "send" }, state, mFallback);
+    const send = (state: DeckSnapshot) => buildDeckFace({ type: "send" }, state, mSource);
     const idle = snapshot({ activeThread: activeThread({ stoppable: false }) });
 
     expect(send(snapshot()).icon).toBe("stop");
@@ -151,7 +151,7 @@ describe("usage limit keys", () => {
   });
   const limitPools = [pool("claudeAgent", 80), pool("codex", 40)];
   const shown = (action: StreamDeckKeyAction, state: DeckSnapshot) =>
-    buildDeckFace(action, state, mFallback).value;
+    buildDeckFace(action, state, mSource).value;
 
   it("follow the provider of the thread on screen unless the key names one", () => {
     const state = snapshot({ limitPools });
@@ -292,24 +292,24 @@ it("only offers confirmation for the same eligible account and credit on a diffe
       },
     ],
   };
-  const resets = availableDeckResets(pool, now, () => true, mFallback);
+  const resets = availableDeckResets(pool, now, () => true, mSource);
   expect(resets).toHaveLength(1);
   const reset = resets[0]!;
   expect(reset.input).toEqual({ instanceId: "claude", creditId: "fable" });
-  expect(availableDeckResets(pool, now, () => false, mFallback)).toEqual([]);
-  expect(availableDeckResets(pool, now + 1000, () => true, mFallback)).toEqual([]);
+  expect(availableDeckResets(pool, now, () => false, mSource)).toEqual([]);
+  expect(availableDeckResets(pool, now + 1000, () => true, mSource)).toEqual([]);
   const page: DeckLimitPage = {
     source: { type: "usage-limit", window: "session" },
     index: 0,
     confirmation: null,
     notice: null,
   };
-  const menu = limitPageKeys(page, pool, resets, 6, mFallback);
+  const menu = limitPageKeys(page, pool, resets, 6, mSource);
   expect(menu.some((key) => key?.type === "ask-reset")).toBe(true);
   expect(menu.some((key) => key?.type === "confirm-reset")).toBe(false);
   for (const opener of [0, 4, 5]) {
     const confirming = { ...page, confirmation: { reset, opener } };
-    const keys = limitPageKeys(confirming, pool, resets, 6, mFallback);
+    const keys = limitPageKeys(confirming, pool, resets, 6, mSource);
     expect(keys[opener]?.type).not.toBe("confirm-reset");
     expect(keys.filter((key) => key?.type === "confirm-reset")).toHaveLength(1);
     expect(keys.some((key) => key?.type === "back")).toBe(true);
@@ -320,10 +320,10 @@ it("only offers confirmation for the same eligible account and credit on a diffe
       },
       now,
       () => true,
-      mFallback,
+      mSource,
     );
     expect(
-      limitPageKeys(confirming, pool, changedAccount, 6, mFallback).some(
+      limitPageKeys(confirming, pool, changedAccount, 6, mSource).some(
         (key) => key?.type === "confirm-reset",
       ),
     ).toBe(false);
@@ -383,14 +383,14 @@ it("keeps the review key separate from provider decisions and cannot answer a re
       opener,
       detailPage: 0,
     };
-    const page = choiceMenuKeys(menu, 6, approval, mFallback);
+    const page = choiceMenuKeys(menu, 6, approval, mSource);
     expect(page[opener]?.type).not.toBe("review-decision");
     expect(page.filter((key) => key?.type === "review-decision")).toEqual([
       { type: "review-decision", option: approval.options[0] },
     ]);
     const next = { ...approval, requestId: RuntimeRequestId.make("different") };
     expect(
-      choiceMenuKeys(menu, 6, next, mFallback).some((key) => key?.type === "review-decision"),
+      choiceMenuKeys(menu, 6, next, mSource).some((key) => key?.type === "review-decision"),
     ).toBe(false);
   }
 });
