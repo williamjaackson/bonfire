@@ -1991,4 +1991,38 @@ const T3_TOOL_SENTENCES: ReadonlyMap<string, T3ToolSentence> = new Map<string, T
         )}`,
     },
   ],
+  [
+    "Write\nWriting\nWrote\nT3 feedback",
+    {
+      detail: ({ status }: { status: string }) =>
+        msg`${select(
+          { status },
+          {
+            inProgress: "Writing Bonfire feedback",
+            completed: "Wrote Bonfire feedback",
+            failed: "Failed to write Bonfire feedback",
+            declined: "Declined to write Bonfire feedback",
+            stopped: "Stopped writing Bonfire feedback",
+            other: "Writing Bonfire feedback",
+          },
+        )}`,
+    },
+  ],
+  [
+    "Search\nSearching\nSearched\nT3 tools",
+    {
+      detail: ({ status }: { status: string }) =>
+        msg`${select(
+          { status },
+          {
+            inProgress: "Searching Bonfire tools",
+            completed: "Searched Bonfire tools",
+            failed: "Failed to search Bonfire tools",
+            declined: "Declined to search Bonfire tools",
+            stopped: "Stopped searching Bonfire tools",
+            other: "Searching Bonfire tools",
+          },
+        )}`,
+    },
+  ],
 ]);

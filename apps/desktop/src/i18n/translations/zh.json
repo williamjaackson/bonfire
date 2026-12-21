@@ -24,14 +24,8 @@
   "0d4569fb5cff90e0": "正在检查新版本…",
   "be924a534cb8ecc5": ["版本 ", ["version"], " 可用。它可能包含修复。"],
   "72dea87608e4858d": ["更新到 ", ["version"]],
-  "25374466d0d672cc": ["正在下载 ", ["version"], "。下载完成后 Bonfire 将重启。"],
-  "f48fbfafa9817096": [
-    "正在下载 ",
-    ["version"],
-    "（",
-    ["percent"],
-    "%）。下载完成后 Bonfire 将重启。"
-  ],
+  "6c20f0e321c37953": ["正在下载 ", ["version"], "。"],
+  "c94fd55a1205c79a": ["正在下载 ", ["version"], "（", ["percent"], "%）。"],
   "542df728e6d87def": "请前往发布页面查看更新。",
   "c53bda742e62e95f": "打开发布页面",
   "32db3861a8a123e2": "你的组织托管策略阻止了 Bonfire 启动。请将以下详细信息发送给你的 IT 管理员。",
@@ -46,21 +40,25 @@
   "c5eded890b31360c": "本次启动 Bonfire 将使用 Windows 后端，并在下次启动应用时重试 WSL。",
   "1d2cdba7f33a334f": "WSL 后端无法启动",
   "9c049cabf2ff3a95": "正在回退到 Windows 后端，以便打开 Bonfire。修复 WSL 发行版后，请在“设置 > 共享与访问”中重新启用 WSL 后端。",
-  "7aa3f0bb98653ce4": [
+  "bb6257f485d69cf7": [
     "Bonfire 后台服务正在使用此 Bonfire 主目录（PID ",
     ["pid"],
     "，端口 ",
     ["port"],
     "，版本 ",
     ["version"],
-    "）。请使用 `bonfire service uninstall` 停止它，并通过 `--base-dir` 传入此 Bonfire 主目录，然后重新打开 Bonfire。你也可以设置单独的 T3CODE_HOME 并与正在运行的服务器配对。"
+    "）。请使用 `",
+    ["command"],
+    "` 停止它，然后重新打开 Bonfire。你也可以设置单独的 T3CODE_HOME 并与正在运行的服务器配对。"
   ],
-  "a95663d906225066": [
+  "07409f87decffe94": [
     "Bonfire 后台服务正在使用此 Bonfire 主目录（PID ",
     ["pid"],
     "，端口 ",
     ["port"],
-    "）。请使用 `bonfire service uninstall` 停止它，并通过 `--base-dir` 传入此 Bonfire 主目录，然后重新打开 Bonfire。你也可以设置单独的 T3CODE_HOME 并与正在运行的服务器配对。"
+    "）。请使用 `",
+    ["command"],
+    "` 停止它，然后重新打开 Bonfire。你也可以设置单独的 T3CODE_HOME 并与正在运行的服务器配对。"
   ],
   "8746d6618f8f4556": [
     "另一个 Bonfire 服务器（例如 `bonfire serve`，或通过 SSH 启动的服务器）正在使用此 Bonfire 主目录（PID ",
@@ -131,6 +129,7 @@
   "1eb4e677698f4d70": ["Bonfire ", ["version"], " 已是最新版本。"],
   "bc180ba81f137d59": "有可用更新",
   "dce2e2cd5908a84a": "Bonfire 有新版本可用。",
+  "ef23a8abe654783d": ["Bonfire ", ["version"], " 可用。"],
   "8a6b75ecd7001bbd": ["你当前运行的是 Bonfire ", ["version"], "。"],
   "716c7a6c7bba40ad": "下载",
   "e821adbeb7085e2f": "稍后",
@@ -222,6 +221,10 @@
   "50423d47fe8e463f": "此副本无法安装更新。请直接运行 AppImage，或在 Ubuntu 或 Debian 上安装 .deb 软件包。",
   "9836bb67559ddebc": "打开下载页面",
   "9b0858a93d0e9892": "另一个 Bonfire 服务器（例如后台服务）正在使用此数据目录，或此目录已配置旧版后台服务。请停止该服务器，或尝试 `bonfire update`。如果旧版启动器无法更新，请运行 `bonfire service uninstall`，并可使用当前 CLI 运行 `bonfire service install` 重新安装。如果 `bonfire` 缺失或过旧，请使用 `node apps/server/dist/bin.mjs`，并在每条命令中通过 `--base-dir` 指定该服务的 Bonfire 主目录。然后重新打开 Bonfire。你也可以设置单独的 T3CODE_HOME，并与正在运行的服务器配对。",
-  "ef23a8abe654783d": ["Bonfire ", ["version"], " 可用。"],
+  "97275b6671b17334": [
+    "Another Bonfire server, such as the background service, is using this data directory, or an older background service is set up for it. Stop that server or try `bonfire update`. If the older launcher cannot update, run `bonfire service uninstall` and optionally reinstall with `bonfire service install` from a current CLI. Use `node apps/server/dist/bin.mjs` if `bonfire` is missing or outdated, and pass `",
+    ["flag"],
+    "` to each command. Then reopen Bonfire. You can also set a separate T3CODE_HOME and pair with the running server."
+  ],
   "9b93b3c15f62a3ed": "Use at your own risk."
 }

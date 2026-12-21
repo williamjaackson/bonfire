@@ -23,18 +23,8 @@
   "0d4569fb5cff90e0": "Checking for a newer version…",
   "be924a534cb8ecc5": ["Version ", ["version"], " is available. It can contain a fix."],
   "72dea87608e4858d": ["Update to ", ["version"]],
-  "25374466d0d672cc": [
-    "Downloading ",
-    ["version"],
-    ". Bonfire restarts when the download is done."
-  ],
-  "f48fbfafa9817096": [
-    "Downloading ",
-    ["version"],
-    " (",
-    ["percent"],
-    "%). Bonfire restarts when the download is done."
-  ],
+  "6c20f0e321c37953": ["Downloading ", ["version"], "."],
+  "c94fd55a1205c79a": ["Downloading ", ["version"], " (", ["percent"], "%)."],
   "542df728e6d87def": "Check the releases page for updates.",
   "c53bda742e62e95f": "Open releases",
   "32db3861a8a123e2": "Your organization's managed policy stopped Bonfire from starting. Send the details below to your IT administrator.",
@@ -54,21 +44,25 @@
   "c5eded890b31360c": "Bonfire will use the Windows backend for this launch and retry WSL the next time the app starts.",
   "1d2cdba7f33a334f": "WSL backend couldn't start",
   "9c049cabf2ff3a95": "Falling back to the Windows backend so Bonfire can open. Re-enable the WSL backend from Settings > Sharing & access once the WSL distro is fixed.",
-  "7aa3f0bb98653ce4": [
+  "bb6257f485d69cf7": [
     "The Bonfire background service is using this Bonfire home (PID ",
     ["pid"],
     ", port ",
     ["port"],
     ", version ",
     ["version"],
-    "). Stop it with `bonfire service uninstall`, passing `--base-dir` with this Bonfire home, and reopen Bonfire. You can also set a separate T3CODE_HOME and pair with the running server."
+    "). Stop it with `",
+    ["command"],
+    "` and reopen Bonfire. You can also set a separate T3CODE_HOME and pair with the running server."
   ],
-  "a95663d906225066": [
+  "07409f87decffe94": [
     "The Bonfire background service is using this Bonfire home (PID ",
     ["pid"],
     ", port ",
     ["port"],
-    "). Stop it with `bonfire service uninstall`, passing `--base-dir` with this Bonfire home, and reopen Bonfire. You can also set a separate T3CODE_HOME and pair with the running server."
+    "). Stop it with `",
+    ["command"],
+    "` and reopen Bonfire. You can also set a separate T3CODE_HOME and pair with the running server."
   ],
   "8746d6618f8f4556": [
     "Another Bonfire server (for example `bonfire serve`, or one started over SSH) is using this Bonfire home (PID ",
@@ -139,6 +133,7 @@
   "1eb4e677698f4d70": ["Bonfire ", ["version"], " is currently the newest version available."],
   "bc180ba81f137d59": "Update available",
   "dce2e2cd5908a84a": "A new version of Bonfire is available.",
+  "ef23a8abe654783d": ["Bonfire ", ["version"], " is available."],
   "8a6b75ecd7001bbd": ["You're running Bonfire ", ["version"], "."],
   "716c7a6c7bba40ad": "Download",
   "e821adbeb7085e2f": "Later",
@@ -230,6 +225,10 @@
   "50423d47fe8e463f": "This copy can’t install updates. Run the AppImage directly or install the .deb on Ubuntu or Debian.",
   "9836bb67559ddebc": "Open downloads",
   "9b0858a93d0e9892": "Another Bonfire server, such as the background service, is using this data directory, or an older background service is set up for it. Stop that server or try `bonfire update`. If the older launcher cannot update, run `bonfire service uninstall` and optionally reinstall with `bonfire service install` from a current CLI. Use `node apps/server/dist/bin.mjs` if `bonfire` is missing or outdated, and pass `--base-dir` with the service's Bonfire home to each command. Then reopen Bonfire. You can also set a separate T3CODE_HOME and pair with the running server.",
-  "ef23a8abe654783d": ["Bonfire ", ["version"], " is available."],
+  "97275b6671b17334": [
+    "Another Bonfire server, such as the background service, is using this data directory, or an older background service is set up for it. Stop that server or try `bonfire update`. If the older launcher cannot update, run `bonfire service uninstall` and optionally reinstall with `bonfire service install` from a current CLI. Use `node apps/server/dist/bin.mjs` if `bonfire` is missing or outdated, and pass `",
+    ["flag"],
+    "` to each command. Then reopen Bonfire. You can also set a separate T3CODE_HOME and pair with the running server."
+  ],
   "9b93b3c15f62a3ed": "Use at your own risk."
 }

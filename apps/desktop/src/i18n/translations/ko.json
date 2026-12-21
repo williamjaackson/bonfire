@@ -28,16 +28,8 @@
     "을(를) 사용할 수 있습니다. 문제가 수정되었을 수 있습니다."
   ],
   "72dea87608e4858d": [["version"], "(으)로 업데이트"],
-  "25374466d0d672cc": [
-    ["version"],
-    "을(를) 다운로드하는 중입니다. 다운로드가 끝나면 Bonfire가 다시 시작됩니다."
-  ],
-  "f48fbfafa9817096": [
-    ["version"],
-    "을(를) 다운로드하는 중입니다(",
-    ["percent"],
-    "%). 다운로드가 끝나면 Bonfire가 다시 시작됩니다."
-  ],
+  "6c20f0e321c37953": [["version"], "을(를) 다운로드하는 중입니다."],
+  "c94fd55a1205c79a": [["version"], "을(를) 다운로드하는 중입니다(", ["percent"], "%)."],
   "542df728e6d87def": "릴리스 페이지에서 업데이트를 확인하세요.",
   "c53bda742e62e95f": "릴리스 열기",
   "32db3861a8a123e2": "조직의 관리 정책 때문에 Bonfire를 시작하지 못했습니다. 아래 세부 정보를 IT 관리자에게 보내세요.",
@@ -57,21 +49,25 @@
   "c5eded890b31360c": "이번 실행에서는 Bonfire가 Windows 백엔드를 사용하고, 다음에 앱을 시작할 때 WSL을 다시 시도합니다.",
   "1d2cdba7f33a334f": "WSL 백엔드를 시작할 수 없습니다",
   "9c049cabf2ff3a95": "Bonfire를 열 수 있도록 Windows 백엔드로 전환합니다. WSL 배포판을 고친 후 설정 > 공유 및 액세스에서 WSL 백엔드를 다시 켜세요.",
-  "7aa3f0bb98653ce4": [
+  "bb6257f485d69cf7": [
     "Bonfire 백그라운드 서비스가 이 Bonfire 홈을 사용 중입니다(PID ",
     ["pid"],
     ", 포트 ",
     ["port"],
     ", 버전 ",
     ["version"],
-    "). 이 Bonfire 홈과 함께 `--base-dir`을 전달해 `bonfire service uninstall`로 중지한 후 Bonfire를 다시 여세요. 별도의 T3CODE_HOME을 설정하고 실행 중인 서버와 페어링할 수도 있습니다."
+    "). `",
+    ["command"],
+    "`로 중지한 후 Bonfire를 다시 여세요. 별도의 T3CODE_HOME을 설정하고 실행 중인 서버와 페어링할 수도 있습니다."
   ],
-  "a95663d906225066": [
+  "07409f87decffe94": [
     "Bonfire 백그라운드 서비스가 이 Bonfire 홈을 사용 중입니다(PID ",
     ["pid"],
     ", 포트 ",
     ["port"],
-    "). 이 Bonfire 홈과 함께 `--base-dir`을 전달해 `bonfire service uninstall`로 중지한 후 Bonfire를 다시 여세요. 별도의 T3CODE_HOME을 설정하고 실행 중인 서버와 페어링할 수도 있습니다."
+    "). `",
+    ["command"],
+    "`로 중지한 후 Bonfire를 다시 여세요. 별도의 T3CODE_HOME을 설정하고 실행 중인 서버와 페어링할 수도 있습니다."
   ],
   "8746d6618f8f4556": [
     "다른 Bonfire 서버(예: `bonfire serve` 또는 SSH로 시작한 서버)가 이 Bonfire 홈을 사용 중입니다(PID ",
@@ -142,6 +138,7 @@
   "1eb4e677698f4d70": ["Bonfire ", ["version"], "이(가) 현재 사용 가능한 최신 버전입니다."],
   "bc180ba81f137d59": "업데이트 사용 가능",
   "dce2e2cd5908a84a": "새 버전의 Bonfire를 사용할 수 있습니다.",
+  "ef23a8abe654783d": ["Bonfire ", ["version"], "을(를) 사용할 수 있습니다."],
   "8a6b75ecd7001bbd": ["Bonfire ", ["version"], "을(를) 실행 중입니다."],
   "716c7a6c7bba40ad": "다운로드",
   "e821adbeb7085e2f": "나중에",
@@ -233,6 +230,10 @@
   "50423d47fe8e463f": "이 복사본은 업데이트를 설치할 수 없습니다. AppImage를 직접 실행하거나 Ubuntu 또는 Debian에서 .deb 패키지를 설치하세요.",
   "9836bb67559ddebc": "다운로드 페이지 열기",
   "9b0858a93d0e9892": "백그라운드 서비스 같은 다른 Bonfire 서버가 이 데이터 디렉터리를 사용 중이거나, 이 디렉터리에 이전 백그라운드 서비스가 설정되어 있습니다. 해당 서버를 중지하거나 `bonfire update`를 실행해 보세요. 이전 실행기를 업데이트할 수 없으면 `bonfire service uninstall`을 실행하고, 필요하면 최신 CLI에서 `bonfire service install`로 다시 설치하세요. `bonfire`이 없거나 오래되었으면 `node apps/server/dist/bin.mjs`를 사용하고, 각 명령에 서비스의 Bonfire 홈과 함께 `--base-dir`을 전달하세요. 그런 다음 Bonfire를 다시 여세요. 별도의 T3CODE_HOME을 설정하고 실행 중인 서버와 페어링할 수도 있습니다.",
-  "ef23a8abe654783d": ["Bonfire ", ["version"], "을(를) 사용할 수 있습니다."],
+  "97275b6671b17334": [
+    "Another Bonfire server, such as the background service, is using this data directory, or an older background service is set up for it. Stop that server or try `bonfire update`. If the older launcher cannot update, run `bonfire service uninstall` and optionally reinstall with `bonfire service install` from a current CLI. Use `node apps/server/dist/bin.mjs` if `bonfire` is missing or outdated, and pass `",
+    ["flag"],
+    "` to each command. Then reopen Bonfire. You can also set a separate T3CODE_HOME and pair with the running server."
+  ],
   "9b93b3c15f62a3ed": "Use at your own risk."
 }

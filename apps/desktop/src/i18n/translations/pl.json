@@ -24,18 +24,8 @@
   "0d4569fb5cff90e0": "Sprawdzanie, czy jest nowsza wersja…",
   "be924a534cb8ecc5": ["Wersja ", ["version"], " jest dostępna. Może zawierać poprawkę."],
   "72dea87608e4858d": ["Zaktualizuj do wersji ", ["version"]],
-  "25374466d0d672cc": [
-    "Pobieranie wersji ",
-    ["version"],
-    ". Bonfire uruchomi się ponownie po zakończeniu pobierania."
-  ],
-  "f48fbfafa9817096": [
-    "Pobieranie wersji ",
-    ["version"],
-    " (",
-    ["percent"],
-    "%). Bonfire uruchomi się ponownie po zakończeniu pobierania."
-  ],
+  "6c20f0e321c37953": ["Pobieranie wersji ", ["version"], "."],
+  "c94fd55a1205c79a": ["Pobieranie wersji ", ["version"], " (", ["percent"], "%)."],
   "542df728e6d87def": "Sprawdź dostępne aktualizacje na stronie wydań.",
   "c53bda742e62e95f": "Otwórz stronę wydań",
   "32db3861a8a123e2": "Zarządzana zasada Twojej organizacji zablokowała uruchomienie Bonfire. Przekaż poniższe szczegóły administratorowi IT.",
@@ -55,21 +45,25 @@
   "c5eded890b31360c": "Przy tym uruchomieniu Bonfire użyje backendu Windows i spróbuje ponownie z WSL przy następnym starcie aplikacji.",
   "1d2cdba7f33a334f": "Nie udało się uruchomić backendu WSL",
   "9c049cabf2ff3a95": "Przechodzimy na backend Windows, aby Bonfire mógł się otworzyć. Po naprawieniu dystrybucji WSL włącz ponownie backend WSL w Ustawienia > Udostępnianie i dostęp.",
-  "7aa3f0bb98653ce4": [
+  "bb6257f485d69cf7": [
     "Usługa w tle Bonfire korzysta z tego katalogu domowego Bonfire (PID ",
     ["pid"],
     ", port ",
     ["port"],
     ", wersja ",
     ["version"],
-    "). Zatrzymaj ją poleceniem `bonfire service uninstall`, przekazując `--base-dir` z tym katalogiem domowym Bonfire, a następnie otwórz Bonfire ponownie. Możesz też ustawić oddzielne T3CODE_HOME i sparować się z uruchomionym serwerem."
+    "). Zatrzymaj ją poleceniem `",
+    ["command"],
+    "`, a następnie otwórz Bonfire ponownie. Możesz też ustawić oddzielne T3CODE_HOME i sparować się z uruchomionym serwerem."
   ],
-  "a95663d906225066": [
+  "07409f87decffe94": [
     "Usługa w tle Bonfire korzysta z tego katalogu domowego Bonfire (PID ",
     ["pid"],
     ", port ",
     ["port"],
-    "). Zatrzymaj ją poleceniem `bonfire service uninstall`, przekazując `--base-dir` z tym katalogiem domowym Bonfire, a następnie otwórz Bonfire ponownie. Możesz też ustawić oddzielne T3CODE_HOME i sparować się z uruchomionym serwerem."
+    "). Zatrzymaj ją poleceniem `",
+    ["command"],
+    "`, a następnie otwórz Bonfire ponownie. Możesz też ustawić oddzielne T3CODE_HOME i sparować się z uruchomionym serwerem."
   ],
   "8746d6618f8f4556": [
     "Inny serwer Bonfire (na przykład `bonfire serve` albo serwer uruchomiony przez SSH) korzysta z tego katalogu domowego Bonfire (PID ",
@@ -140,6 +134,7 @@
   "1eb4e677698f4d70": ["Bonfire ", ["version"], " to obecnie najnowsza dostępna wersja."],
   "bc180ba81f137d59": "Dostępna aktualizacja",
   "dce2e2cd5908a84a": "Dostępna jest nowa wersja Bonfire.",
+  "ef23a8abe654783d": ["Dostępny jest Bonfire ", ["version"], "."],
   "8a6b75ecd7001bbd": ["Korzystasz z Bonfire ", ["version"], "."],
   "716c7a6c7bba40ad": "Pobierz",
   "e821adbeb7085e2f": "Później",
@@ -231,6 +226,10 @@
   "50423d47fe8e463f": "Ta kopia nie może instalować aktualizacji. Uruchom plik AppImage bezpośrednio lub zainstaluj pakiet .deb w Ubuntu lub Debianie.",
   "9836bb67559ddebc": "Otwórz stronę pobierania",
   "9b0858a93d0e9892": "Inny serwer Bonfire, na przykład usługa w tle, korzysta z tego katalogu danych albo jest dla niego skonfigurowana starsza usługa w tle. Zatrzymaj ten serwer lub wykonaj `bonfire update`. Jeśli starszy program uruchamiający nie może się zaktualizować, wykonaj `bonfire service uninstall`, a opcjonalnie zainstaluj ponownie poleceniem `bonfire service install` z aktualnego interfejsu CLI. Użyj `node apps/server/dist/bin.mjs`, jeśli polecenie `bonfire` nie istnieje lub jest nieaktualne, i do każdego polecenia przekaż `--base-dir` z katalogiem domowym Bonfire usługi. Następnie otwórz Bonfire ponownie. Możesz też ustawić oddzielne T3CODE_HOME i sparować się z uruchomionym serwerem.",
-  "ef23a8abe654783d": ["Dostępny jest Bonfire ", ["version"], "."],
+  "97275b6671b17334": [
+    "Another Bonfire server, such as the background service, is using this data directory, or an older background service is set up for it. Stop that server or try `bonfire update`. If the older launcher cannot update, run `bonfire service uninstall` and optionally reinstall with `bonfire service install` from a current CLI. Use `node apps/server/dist/bin.mjs` if `bonfire` is missing or outdated, and pass `",
+    ["flag"],
+    "` to each command. Then reopen Bonfire. You can also set a separate T3CODE_HOME and pair with the running server."
+  ],
   "9b93b3c15f62a3ed": "Use at your own risk."
 }
