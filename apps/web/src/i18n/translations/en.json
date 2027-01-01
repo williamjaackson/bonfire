@@ -3424,7 +3424,7 @@
     "."
   ],
   "bea831d808c58a30": "Server update failed:",
-  "806f44c2bf6a1aa6": "Bonfire tools",
+  "c6470bfaea83f017": "Bonfire tools",
   "4794fd5ae2302a97": [["count"], " always allowed"],
   "7d58eea9b7b3617b": "Could not synchronize environment data.",
   "1f18ce565b54190e": [
@@ -3588,10 +3588,6 @@
   "b194c0c461e28712": ["Feedback sent to OpenAI.\n\nThread ID: `", ["feedbackId"], "`"],
   "a1dbcb6bfbe48af8": ["Could not send feedback to OpenAI.\n\n", ["errorMessage"]],
   "4f6f8b15315d1da7": "An error occurred.",
-  "7c3356f5c9b20257": "<1m",
-  "be0b1613de92e6ea": [["count"], "m"],
-  "2623428ac6566efa": [["count"], "h"],
-  "0494da6b334ce1dc": [["count"], "d"],
   "99176868269d7231": "More",
   "768276567a03861e": "Settle",
   "9d8419ae066f8832": "Reorder",
@@ -9961,7 +9957,7 @@
   "4d51d5885818c322": ["Turn off ", ["server"], " for agents in Bonfire"],
   "34866ffe6c166212": "Turn off",
   "f43fa890850a3e27": "Turned off",
-  "2354a8fa6832f30f": ["Turn ", ["server"], " back on for agents in Bonfire"],
+  "b5b2cee9bc346568": ["Turn ", ["server"], " back on for agents in Bonfire"],
   "6e033e6754f40bdd": "Turn on",
   "03266c0790a8be16": ["Signed in to ", ["server"]],
   "73b3027da3edcd96": [["server"], " needs a sign-in in Bonfire"],
@@ -17403,9 +17399,9 @@
   "30744965b7824336": "Off",
   "67b629d0f2dcabdb": "When I ask",
   "7649181bd2173f19": "Automatic",
-  "a0027242afc82925": "Agents send no feedback to the Bonfire team.",
-  "a5660eb857f3a3e2": "When you ask, agents show you a short report about Bonfire and send it to the Bonfire team if you approve.",
-  "f3bab99c3035d8e4": "Agents also report Bonfire problems they hit on their own, such as a Bonfire tool that failed.",
+  "1b91f5a995c27027": "Agents send no feedback to the Bonfire team.",
+  "9ccc79a3e47bf210": "When you ask, agents show you a short report about Bonfire and send it to the Bonfire team if you approve.",
+  "89f0ea322e1fe482": "Agents also report Bonfire problems they hit on their own, such as a Bonfire tool that failed.",
   "9d32746c0e493ffb": "Beta",
   "305873990baf4738": "Group sidebar threads into project folders. Pinned threads stay on top, and Snoozed and Settled stay below the folders.",
   "36cb362e5532a52c": "Turn off boring sidebar",
@@ -18962,6 +18958,7 @@
   "8093a166374c3111": "Panel animations",
   "4289aa2fe13992f5": "Language",
   "3ac964c639e5b2de": "Time format",
+  "652e3e4292197762": "Only when a thread needs you",
   "6a994710fa6038b8": "In-app notifications",
   "34e6a30e96e3a25c": "Project Grouping",
   "c1ad7ceaf68ebad5": "Project order",
@@ -19141,6 +19138,7 @@
   "7c0512387c3a42ea": "Stable",
   "3476687eaa175b32": "Nightly",
   "0dde92a0e2d0258a": "Latest",
+  "80a5a5cada75eaa6": "Approvals, questions and failures. Finished turns stay quiet.",
   "cbf6a6bbc17e75e1": "Show a toast when another thread finishes, fails, or needs input or approval while this app has focus.",
   "83ca942c7163904f": "Combine matching repositories across environments.",
   "609da998ca13521e": "Order of projects in the sidebar project picker and command palette.",
@@ -21076,6 +21074,7 @@
   "6481013eafb34fdb": "pull request inactivity auto-settle merge close sidebar",
   "f1c5283ef348ebb4": "thread timeout activity sidebar",
   "06fc34ffaa476b64": "notification sound alert completion input approval desktop",
+  "0aa70bdc67e51816": "notification sound quiet completion finished approval input failure",
   "e53926e46882fb86": "notification toast popup completion input approval failure",
   "5ac8ffe5a0115823": "locale translation english deutsch german español spanish français french português portuguese brasil brazilian chinese 中文 japanese 日本語 korean 한국어 russian русский swedish svenska sprache idioma langue 语言 言語 언어 язык",
   "c07429ef849c64c3": "timestamp clock locale system browser os 12 hour 24 hour",
@@ -21292,7 +21291,7 @@
   "20de429f218cecde": [["name"], " is overloaded"],
   "cc68f10e6c5a1150": "Agents keep waiting while the system frees up memory, so they may stop responding. Stopping the largest agent helps the rest.",
   "86bfd4007360f1b2": "Agents fail once the disk is full. Remove worktrees you no longer need.",
-  "54088d2b7b56b87b": [
+  "1b2b6ffdfd781961": [
     ["free"],
     " left where Bonfire keeps its data and worktrees. Agents fail once it is full. Remove worktrees you no longer need."
   ],
@@ -23330,7 +23329,7 @@
   "f98a3eced4876b0c": "Fun and life",
   "99787fcc8906b220": "Emoji",
   "9f218771174cc38d": "Monogram",
-  "d181b3bad4079daa": [
+  "4d600f35ff5c7fe3": [
     [
       "count",
       "plural",
@@ -23340,7 +23339,7 @@
       }
     ]
   ],
-  "e7c9da1231bedb7a": [
+  "bd78524a79cd06d1": [
     [
       "count",
       "plural",
@@ -23350,7 +23349,7 @@
       }
     ]
   ],
-  "99d5c1ebf7b55fa5": [
+  "12419b26586d527c": [
     [
       "status",
       "select",
@@ -23364,7 +23363,7 @@
       }
     ]
   ],
-  "7691b8f075264bbf": [
+  "823af3e112b939b7": [
     [
       "count",
       "plural",
@@ -23374,7 +23373,7 @@
       }
     ]
   ],
-  "8da6d26f2524bdc3": [
+  "c20869d26a634c56": [
     [
       "count",
       "plural",
@@ -23384,7 +23383,7 @@
       }
     ]
   ],
-  "0bbbf11cb77ddc50": [
+  "0a18429db2cd8334": [
     [
       "status",
       "select",
@@ -23459,7 +23458,7 @@
     ]
   ],
   "c9dfe145a351c5d0": "Home Screen widget",
-  "f50e3d0a2b067ba7": "Home Screen widgets aren't supported on this platform. The next version of the Bonfire phone app can add this widget.",
+  "57998241a954164c": "Home Screen widgets aren't supported on this platform. The next version of the Bonfire phone app can add this widget.",
   "a0a40e4f3b7652dd": [["label"], " entries"],
   "6bfbb7478e35f0f6": "dictionary",
   "08af79b31299d04c": [
@@ -23536,6 +23535,128 @@
   "8077d6efcae6cf94": "Loading issues",
   "cd87cdd348f8dc82": "Could not load issues",
   "8d152cc8a5489b5d": "Value",
+  "9f42ea1a264a99bd": [
+    "Opened ",
+    [
+      "unit",
+      "select",
+      {
+        "hours": [["count"], "h ago"],
+        "minutes": [["count"], "m ago"],
+        "now": "just now",
+        "other": [["count"], "d ago"]
+      }
+    ]
+  ],
+  "dd64ea6549b72a54": [
+    "Closed ",
+    [
+      "unit",
+      "select",
+      {
+        "hours": [["count"], "h ago"],
+        "minutes": [["count"], "m ago"],
+        "now": "just now",
+        "other": [["count"], "d ago"]
+      }
+    ]
+  ],
+  "0ae5631a48a3f69f": [
+    "Updated ",
+    [
+      "unit",
+      "select",
+      {
+        "hours": [["count"], "h ago"],
+        "minutes": [["count"], "m ago"],
+        "now": "just now",
+        "other": [["count"], "d ago"]
+      }
+    ]
+  ],
+  "9da2c420fd6b4f71": [
+    "Requested ",
+    [
+      "unit",
+      "select",
+      {
+        "hours": [["count"], "h ago"],
+        "minutes": [["count"], "m ago"],
+        "now": "just now",
+        "other": [["count"], "d ago"]
+      }
+    ]
+  ],
+  "6788f89a9d8b676d": [
+    "asked ",
+    [
+      "unit",
+      "select",
+      {
+        "hours": [["count"], "h ago"],
+        "minutes": [["count"], "m ago"],
+        "now": "just now",
+        "other": [["count"], "d ago"]
+      }
+    ]
+  ],
+  "82db057fe2984d62": [
+    "answered ",
+    [
+      "unit",
+      "select",
+      {
+        "hours": [["count"], "h ago"],
+        "minutes": [["count"], "m ago"],
+        "now": "just now",
+        "other": [["count"], "d ago"]
+      }
+    ]
+  ],
+  "87b26e723e2264c4": [
+    "by you, ",
+    [
+      "unit",
+      "select",
+      {
+        "hours": [["count"], "h ago"],
+        "minutes": [["count"], "m ago"],
+        "now": "just now",
+        "other": [["count"], "d ago"]
+      }
+    ]
+  ],
+  "f1acf6250b2122a1": [
+    "by ",
+    ["who"],
+    ", ",
+    [
+      "unit",
+      "select",
+      {
+        "hours": [["count"], "h ago"],
+        "minutes": [["count"], "m ago"],
+        "now": "just now",
+        "other": [["count"], "d ago"]
+      }
+    ]
+  ],
+  "0423fedc1a75d222": [
+    ["workflow"],
+    " · started ",
+    [
+      "unit",
+      "select",
+      {
+        "hours": [["count"], "h ago"],
+        "minutes": [["count"], "m ago"],
+        "now": "just now",
+        "other": [["count"], "d ago"]
+      }
+    ]
+  ],
+  "945d51eefb352167": "A guest sent this thread a message. Review it before snoozing the thread.",
+  "1e7db752035af50b": "This thread is still starting a turn. Try again once it's running.",
   "042b498c58dc4402": "Vault",
   "00554878422402ad": "Server-wide access",
   "7eba6566b46f4e4d": "Automatic use lets full-access agents anywhere on this server read saved values in commands without asking.",
@@ -23682,7 +23803,6 @@
   "441fd1aba4466f34": "The thread's provider",
   "d109f7bbda29eaab": "Next page",
   "d972dfeb16897b6a": "Previous page",
-  "b5b2cee9bc346568": ["Turn ", ["server"], " back on for agents in Bonfire"],
   "e676b886b3c0cbdd": "elgato hardware keys buttons macro pad usage limits widgets",
   "9c4fb23cb7beeeb4": "stream deck connect usb pair",
   "a6e0e78fe2c5329b": "stream deck screen dim keys",

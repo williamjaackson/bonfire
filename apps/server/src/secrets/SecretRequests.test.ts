@@ -844,7 +844,7 @@ it.effect("a pasted secret goes straight to an owner-only file, with no card", (
 it.effect(
   "vault metadata and issued refs omit the value and enforce the current project grant",
   () =>
-    withService(({ service, stored }) =>
+    withService(({ service, storedValues }) =>
       Effect.gen(function* () {
         const value = "  staging-secret-only  ";
         const [entry] = yield* service.mutateVault({
@@ -868,7 +868,7 @@ it.effect(
         const issued = yield* service.projectSecrets(request);
         if (!("secretRef" in issued)) return assert.fail("missing ref");
         assert.isFalse(JSON.stringify(yield* service.listVault()).includes(value));
-        assert.isFalse(valuesOf(stored).some((bytes) => bytes.includes(value)));
+        assert.isFalse((yield* storedValues).some((stored) => stored.includes(value)));
         assert.equal(yield* service.consume({ ref: issued.secretRef, projectId }), value);
         yield* service.consume({ ref: issued.secretRef, projectId }).pipe(Effect.flip);
 
@@ -892,7 +892,7 @@ it.effect(
           answer: { type: "vault", id: privateEntry.id },
         });
         const ref = Option.getOrThrow(yield* service.savedRef({ threadId, turnItemId }));
-        assert.isFalse(valuesOf(stored).some((bytes) => bytes.includes(value)));
+        assert.isFalse((yield* storedValues).some((stored) => stored.includes(value)));
         assert.equal(yield* service.consume({ ref, projectId }), value);
         yield* service.mutateVault({ type: "delete", id: privateEntry.id });
         yield* service.revealVault(privateEntry.id).pipe(Effect.flip);
@@ -937,7 +937,7 @@ it.effect("server-wide grants reach No project while references stay scoped and 
 
 it.effect("remembering a login keeps each field private and retries do not duplicate it", () =>
   withService(
-    ({ service, dispatched, stored }) =>
+    ({ service, dispatched, storedValues }) =>
       Effect.gen(function* () {
         const answer = {
           type: "saveForFuture" as const,
@@ -959,7 +959,7 @@ it.effect("remembering a login keeps each field private and retries do not dupli
           { secrets: [] },
         );
         assert.isFalse(JSON.stringify(dispatched).includes("example-password"));
-        assert.isFalse(valuesOf(stored).some((bytes) => bytes.includes("example-password")));
+        assert.isFalse((yield* storedValues).some((stored) => stored.includes("example-password")));
       }),
     {
       failedRecords: 1,

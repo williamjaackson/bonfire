@@ -493,6 +493,7 @@ it("treats a silent model test as a quiet note, not an error to retry", async ()
             blocksSubmission: false,
             freezesEditor: false,
             start: async () => setState(silent),
+            startHeld: () => null,
             submitAfterDictation: () => {},
             stop: async () => {},
             prewarm: () => {},
