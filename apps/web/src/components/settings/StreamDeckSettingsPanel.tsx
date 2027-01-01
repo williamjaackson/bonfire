@@ -13,15 +13,14 @@ import {
   useSortable,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
+import { STATIC_KEYBINDING_COMMANDS, type KeybindingCommand } from "@t3tools/contracts/keybindings";
 import {
   DEFAULT_STREAM_DECK_SETTINGS,
-  STATIC_KEYBINDING_COMMANDS,
-  type KeybindingCommand,
   type StreamDeckApprovalDecision,
   type StreamDeckKeyAction,
   type StreamDeckLimitWindow,
   type StreamDeckPage,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/streamDeck";
 import { msg, T, useGT, useMessages } from "gt-react";
 import { PencilIcon, PlusIcon, Trash2Icon } from "lucide-react";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";

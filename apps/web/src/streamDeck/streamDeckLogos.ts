@@ -1,5 +1,5 @@
 import { providerClients } from "@t3tools/client-runtime/provider-clients";
-import type { ProviderDriverKind } from "@t3tools/contracts";
+import type { ProviderDriverKind } from "@t3tools/contracts/providerInstance";
 import type { ProviderIcon } from "@t3tools/provider-core/client";
 import { createElement } from "react";
 

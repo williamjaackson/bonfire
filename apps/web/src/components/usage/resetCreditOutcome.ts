@@ -1,4 +1,4 @@
-import type { ProviderConsumeResetCreditOutcome } from "@t3tools/contracts";
+import type { ProviderConsumeResetCreditOutcome } from "@t3tools/contracts/providerUsageLimits";
 import { msg } from "gt-react";
 
 export const RESET_CREDIT_OUTCOME: Record<ProviderConsumeResetCreditOutcome, string> = {

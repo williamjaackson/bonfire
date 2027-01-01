@@ -18,17 +18,15 @@ import {
   resolveThreadListRowStatus,
 } from "@t3tools/client-runtime/state/thread-status";
 import { refreshUsageLimits, resetCreditFailureText } from "@t3tools/client-runtime/state/usage";
-import {
-  AuthOrchestrationOperateScope,
-  AuthProvidersManageScope,
-  type EnvironmentId,
-  type ScopedThreadRef,
-  type StreamDeckPage,
-  type StreamDeckSettings,
-  type StreamDeckUsageDays,
-  type ThreadId,
-  type UsageSummaryInput,
-} from "@t3tools/contracts";
+import { AuthOrchestrationOperateScope, AuthProvidersManageScope } from "@t3tools/contracts/auth";
+import type { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
+import type {
+  StreamDeckPage,
+  StreamDeckSettings,
+  StreamDeckUsageDays,
+} from "@t3tools/contracts/streamDeck";
+import type { UsageSummaryInput } from "@t3tools/contracts/usage";
 import { enumerateDays, enumerateHourStarts, makeWindow } from "@t3tools/shared/usageFormat";
 import {
   collectLimitAccounts,
@@ -37,7 +35,7 @@ import {
   type LimitPresentations,
 } from "@t3tools/shared/usageLimits";
 import type { AnyRouter } from "@tanstack/react-router";
-import type { AtomRegistry } from "effect/reactivity";
+import type * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { mergeAnsweredUsage } from "@t3tools/client-runtime/state/usage-selection";
 import { getLocale, getMessages, type M, mSource, msg, onLocaleChange } from "gt-react";
 

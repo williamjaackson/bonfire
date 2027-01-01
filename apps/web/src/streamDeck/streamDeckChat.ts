@@ -1,4 +1,4 @@
-import type { MessageId } from "@t3tools/contracts";
+import type { MessageId } from "@t3tools/contracts/baseSchemas";
 
 /** The on-screen chat owns the speech session and checkpoint operations the deck controls. */
 export interface DeckDictationHold {

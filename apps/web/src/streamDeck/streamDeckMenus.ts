@@ -1,6 +1,6 @@
 import type { SnoozePreset } from "@t3tools/client-runtime/state/thread-settled";
 import { approvalTextParts } from "@t3tools/client-runtime/state/thread-requests";
-import type { ProviderApprovalOption } from "@t3tools/contracts";
+import type { ProviderApprovalOption } from "@t3tools/contracts/providerPolicy";
 import { msg } from "gt-react";
 import type { MessageResolver } from "../i18n/messages";
 import type { PendingApproval } from "../session-logic";

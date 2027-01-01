@@ -1,4 +1,4 @@
-import { AgentFeedbackKind, AgentFeedbackTrace } from "@t3tools/contracts";
+import { AgentFeedbackKind, AgentFeedbackTrace } from "@t3tools/contracts/agentFeedback";
 import { resolveT3McpToolId } from "@t3tools/shared/t3McpToolPresentation";
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
@@ -175,6 +175,8 @@ const T3_CLI_COMMANDS: ReadonlyArray<string> = [
   "bonfire thread send",
   "bonfire thread show",
   "bonfire thread configure",
+  "bonfire thread settle",
+  "bonfire thread unsettle",
   "bonfire usage",
   "bonfire usage limits",
   "bonfire usage tokens",
@@ -218,6 +220,7 @@ const T3_CLI_COMMANDS: ReadonlyArray<string> = [
   "bonfire policy check",
   "bonfire policy templates",
   "bonfire policy settings",
+  "bonfire policy sign",
   "bonfire triage",
   "bonfire connect",
   "bonfire connect link",

@@ -1,9 +1,10 @@
 import { useAtomValue } from "@effect/atom-react";
+import { appCommitUrl, COMMIT_TAP_COUNT } from "@t3tools/client-runtime/app-commit";
 import { runAtomCommand } from "@t3tools/client-runtime/state/runtime";
-import type { EnvironmentId } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { formatBytes } from "@t3tools/shared/formatBytes";
 import { msg } from "gt-i18n";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Platform } from "nitro-ui-core";
 import { useNavigation, useRoute } from "nitro-ui-navigation";
 import type { StackNavigationProp } from "nitro-ui-navigation";
@@ -37,6 +38,8 @@ export function AboutScreen() {
   const navigation = useNavigation<StackNavigationProp<SettingsRoutes>>();
   const presentations = useAtomValue(environmentPresentations.presentationsAtom);
   const m = useMessages();
+  const versionTaps = useRef(0);
+  const [commitShown, setCommitShown] = useState(false);
   const isAndroid = Platform.OS === "android";
   return (
     <SettingsPage>
@@ -56,7 +59,21 @@ export function AboutScreen() {
           icon="info.circle"
           title={m(msg("Version"))}
           detail={t3Platform().appVersion()}
+          onPress={() => {
+            versionTaps.current += 1;
+            if (versionTaps.current === COMMIT_TAP_COUNT) setCommitShown(true);
+          }}
         />
+        {commitShown && T3_COMMIT ? (
+          <GroupedRow
+            icon="git.commit"
+            title={m(msg({ context: "a git commit" })`Commit`)}
+            detail={T3_COMMIT}
+            chevron
+            onPress={() => openUrl(appCommitUrl(T3_COMMIT))}
+          />
+        ) : null}
+        {/* Bonfire has no store listing, so About offers no store update or rating rows. */}
         <GroupedRow
           icon="atom"
           title={m(msg("Renderer"))}
@@ -96,18 +113,23 @@ export function AboutScreen() {
       </GroupedSection>
       {presentations.size === 0 ? null : (
         <GroupedSection title={m(msg("Environments"))}>
-          {[...presentations.entries()].map(([environmentId, presentation]) => (
-            <GroupedRow
-              key={environmentId}
-              icon="server.rack"
-              title={presentation.entry.target.label}
-              detail={
-                presentation.serverConfig === null
-                  ? m(msg("Not connected"))
-                  : `Bonfire ${presentation.serverConfig.environment.serverVersion}`
-              }
-            />
-          ))}
+          {[...presentations.entries()].map(([environmentId, presentation]) => {
+            const version = presentation.serverConfig?.environment.serverVersion;
+            const connected = presentation.connection.phase === "connected";
+            return (
+              <GroupedRow
+                key={environmentId}
+                icon="server.rack"
+                title={presentation.entry.target.label}
+                {...(version !== undefined && !connected
+                  ? { subtitle: m(msg`Last known host version ${{ version }}`) }
+                  : {
+                      detail:
+                        version === undefined ? m(msg("Not connected")) : `Bonfire ${version}`,
+                    })}
+              />
+            );
+          })}
         </GroupedSection>
       )}
     </SettingsPage>
@@ -173,11 +195,11 @@ export function ClientStorageScreen() {
         {isAndroid
           ? m(
               msg(
-                "This device caches each environment's thread list, opened threads and server config in the app cache directory so threads paint before they load. Clearing it keeps your environments, sign-ins and settings; the cache refills as you use the app. Android may also clear it when storage runs low.",
+                "This device caches each environment's thread list, opened threads, their images and server config in the app cache directory so threads paint before they load. Clearing it keeps your environments, sign-ins and settings; the cache refills as you use the app. Android may also clear it when storage runs low.",
               ),
             )
           : m(
-              msg`This device caches each environment's thread list, opened threads and server config under ${{ path: "Library/Caches/t3code" }} so threads paint before they load. Clearing it keeps your environments, sign-ins and settings; the cache refills as you use the app. iOS may also clear it when storage runs low.`,
+              msg`This device caches each environment's thread list, opened threads, their images and server config under ${{ path: "Library/Caches/t3code" }} so threads paint before they load. Clearing it keeps your environments, sign-ins and settings; the cache refills as you use the app. iOS may also clear it when storage runs low.`,
             )}
       </Note>
       <GroupedSection title={m(msg("Cached environments"))}>
