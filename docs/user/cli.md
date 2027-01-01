@@ -27,11 +27,11 @@ See [Install Bonfire](./install.md#command-line) to build it from source.
 
 ## Threads, projects, and workflows
 
-| Command            | Description                                                                                                                                                                                                                     |
-| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `bonfire thread`   | Script threads on the host (`start`, `send`, `show`, `configure`, `list`; supports `--wait`, `--json`, `--worktree`, `--provider`, `--model`, `--option`). See [Host scripts](./outside-agents.md#host-scripts-bonfire-thread). |
-| `bonfire project`  | Manage projects on the host (e.g. `bonfire project add <path> --track <folder>`).                                                                                                                                               |
-| `bonfire workflow` | Start and steer durable workflows (`start`, `list`, `show`, `resume`, `cancel`, `questions`, `signal`, `withdraw`, `hooks`, `store`). See [Workflows](./workflows.md).                                                          |
+| Command            | Description                                                                                                                                                                                                                                                      |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `bonfire thread`   | Script threads on the host (`start`, `send`, `show`, `configure`, `settle`, `unsettle`, `list`; supports `--wait`, `--json`, `--worktree`, `--local`, `--provider`, `--model`, `--option`). See [Host scripts](./outside-agents.md#host-scripts-bonfire-thread). |
+| `bonfire project`  | Manage projects on the host (e.g. `bonfire project add <path> --track <folder>`).                                                                                                                                                                                |
+| `bonfire workflow` | Start and steer durable workflows (`start`, `list`, `show`, `resume`, `cancel`, `questions`, `signal`, `withdraw`, `hooks`, `store`). See [Workflows](./workflows.md).                                                                                           |
 
 ## Environments, auth, themes, and policy
 
@@ -40,7 +40,7 @@ See [Install Bonfire](./install.md#command-line) to build it from source.
 | `bonfire environment` | Name this environment on every device (`bonfire environment name "Big Box"`, `--reset`), or link peer environments (`link <addr> --pairing-code <code> --access <mode>`, `--from <file>`). |
 | `bonfire auth`        | Manage pairing codes, sessions, and Bonfire Connect device approvals (`pairing create`, `session list/revoke/issue`, `connect-device list/approve/revoke`).                                |
 | `bonfire theme`       | Manage server-published themes (`set <id>`, `clear`, `show`). See [Appearance](./appearance.md#environment-themes).                                                                        |
-| `bonfire policy`      | Validate, inspect, and generate MDM/GPO templates for [managed policies](./managed-policy.md) (`check`, `show`, `settings`, `templates`).                                                  |
+| `bonfire policy`      | Validate, inspect, sign, and generate MDM/GPO templates for [managed policies](./managed-policy.md) (`check`, `show`, `settings`, `templates`, `sign`).                                    |
 
 ## Diagnostics and maintenance
 

@@ -1,8 +1,6 @@
-import type {
-  EnvironmentId,
-  ProviderConsumeResetCreditInput,
-  StreamDeckKeyAction,
-} from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { ProviderConsumeResetCreditInput } from "@t3tools/contracts/providerUsageLimits";
+import type { StreamDeckKeyAction } from "@t3tools/contracts/streamDeck";
 import { resetCreditChoices } from "@t3tools/shared/usageLimitsCopy";
 import { msg } from "gt-react";
 

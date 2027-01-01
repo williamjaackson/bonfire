@@ -1,5 +1,5 @@
 import { MARKER } from "../app/DesktopCliShim.ts";
-import { WSL_RUNTIME_CURRENT_LINK } from "./DesktopWslEnvironment.ts";
+import { EXPAND_T3_HOME_LINE, WSL_RUNTIME_CURRENT_LINK } from "./DesktopWslEnvironment.ts";
 
 export type WslCliCommandAction = "state" | "install" | "uninstall";
 
@@ -22,9 +22,10 @@ const LAUNCHER = [
   `# ${MARKER}`,
   // Lets the CLI name this launcher, not the versioned runtime, in the commands it suggests.
   'export T3CODE_CLI_PATH="$0"',
+  EXPAND_T3_HOME_LINE,
   // Exec the resolved folder: pruning keeps a runtime only while a process names its real path.
-  `runtime_dir=$(cd -P "\${T3CODE_HOME:-$HOME/.t3}/wsl-runtime/${WSL_RUNTIME_CURRENT_LINK}" 2>/dev/null && pwd -P)`,
-  'runtime="$runtime_dir/t3"',
+  `runtime_dir=$(cd -P "\${T3CODE_HOME:-$HOME/.bonfire}/wsl-runtime/${WSL_RUNTIME_CURRENT_LINK}" 2>/dev/null && pwd -P)`,
+  'runtime="$runtime_dir/bonfire"',
   'if [ -z "$runtime_dir" ] || [ ! -x "$runtime" ]; then',
   '  echo "Bonfire has not started its server in WSL yet. Open the app once to set up this command." >&2',
   "  exit 127",
@@ -59,7 +60,7 @@ export const buildWslCliCommandScript = (action: WslCliCommandAction) =>
     '  [ -f "$1" ] && [ ! -L "$1" ] && [ "$(wc -c <"$1")" -le 16384 ] && grep -qF -- "$marker" "$1"',
     "}",
     "installed_at() {",
-    '  for candidate in "$local_bin/t3" "$home_bin/t3"; do',
+    '  for candidate in "$local_bin/bonfire" "$home_bin/bonfire"; do',
     '    if is_ours "$candidate"; then printf \'%s\\n\' "$candidate"; return 0; fi',
     "  done",
     "}",
@@ -72,8 +73,8 @@ export const buildWslCliCommandScript = (action: WslCliCommandAction) =>
     "  IFS=:",
     "  set -f",
     "  for entry in $1; do",
-    '    if [ -n "$entry" ] && [ -f "$entry/t3" ] && [ -x "$entry/t3" ]; then',
-    "      IFS=$saved_ifs; set +f; printf '%s\\n' \"${entry%/}/t3\"; return 0",
+    '    if [ -n "$entry" ] && [ -f "$entry/bonfire" ] && [ -x "$entry/bonfire" ]; then',
+    "      IFS=$saved_ifs; set +f; printf '%s\\n' \"${entry%/}/bonfire\"; return 0",
     "    fi",
     "  done",
     "  IFS=$saved_ifs",
@@ -102,17 +103,17 @@ export const buildWslCliCommandScript = (action: WslCliCommandAction) =>
           "target=$(installed_at)",
           'first=$(first_t3 "$path")',
           'if [ -n "$first" ] && [ ! "$first" -ef "$target" ] && ! is_ours "$first"; then',
-          '  fail "Another t3 at $first runs first in a new terminal. Remove it, then install again."',
+          '  fail "Another bonfire at $first runs first in a new terminal. Remove it, then install again."',
           "fi",
-          // Prefer a folder a new terminal already searches; never replace a t3 the app did not write.
+          // Prefer a folder a new terminal already searches; never replace a bonfire the app did not write.
           'if [ -z "$target" ]; then',
           '  for dir in "$local_bin" "$home_bin"; do',
-          '    if on_path "$dir" "$path" && [ ! -e "$dir/t3" ] && [ ! -L "$dir/t3" ]; then target="$dir/t3"; break; fi',
+          '    if on_path "$dir" "$path" && [ ! -e "$dir/bonfire" ] && [ ! -L "$dir/bonfire" ]; then target="$dir/bonfire"; break; fi',
           "  done",
           "fi",
           'if [ -z "$target" ]; then',
           '  for dir in "$local_bin" "$home_bin"; do',
-          '    if [ ! -e "$dir/t3" ] && [ ! -L "$dir/t3" ]; then target="$dir/t3"; break; fi',
+          '    if [ ! -e "$dir/bonfire" ] && [ ! -L "$dir/bonfire" ]; then target="$dir/bonfire"; break; fi',
           "  done",
           "fi",
           '[ -n "$target" ] || fail "Another bonfire command is already in ~/.local/bin and ~/bin."',
@@ -126,7 +127,7 @@ export const buildWslCliCommandScript = (action: WslCliCommandAction) =>
         ]
       : action === "uninstall"
         ? [
-            'for candidate in "$local_bin/t3" "$home_bin/t3"; do',
+            'for candidate in "$local_bin/bonfire" "$home_bin/bonfire"; do',
             '  if is_ours "$candidate"; then rm -f "$candidate" || fail "Could not remove $candidate."; fi',
             "done",
           ]

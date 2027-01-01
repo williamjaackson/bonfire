@@ -2,22 +2,20 @@ import type { LimitAccount } from "@t3tools/shared/usageLimits";
 import { DEFAULT_USAGE_GRAPH } from "./streamDeckLayout";
 import type { DeckThreadOperation } from "./streamDeckChat";
 import type { PendingApproval } from "../session-logic";
-import type { ProviderApprovalOption } from "@t3tools/contracts";
+import type { ProviderApprovalOption } from "@t3tools/contracts/providerPolicy";
 import type { SnoozePreset } from "@t3tools/client-runtime/state/thread-settled";
 import type { DeckReset } from "./streamDeckLimits";
 import type { ThreadListStatus } from "@t3tools/client-runtime/state/thread-status";
+import type { EnvironmentId, RuntimeRequestId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import type { KeybindingCommand } from "@t3tools/contracts/keybindings";
+import type { ProviderDriverKind } from "@t3tools/contracts/providerInstance";
+import type { ServerProviderUsageWindow } from "@t3tools/contracts/providerUsageLimits";
 import type {
-  EnvironmentId,
-  KeybindingCommand,
-  ProviderDriverKind,
-  RuntimeRequestId,
-  ServerProviderUsageWindow,
   StreamDeckKeyAction,
   StreamDeckUsageDays,
   StreamDeckUsageMetric,
-  ThreadId,
-  UsageProviderKind,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/streamDeck";
+import type { UsageProviderKind } from "@t3tools/contracts/usage";
 import { formatTokens, formatUsd } from "@t3tools/shared/usageFormat";
 import { formatDuration } from "@t3tools/shared/usageLimitsCopy";
 import { msg } from "gt-react";

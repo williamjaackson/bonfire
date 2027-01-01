@@ -1,9 +1,9 @@
-import {
-  ProviderDriverKind,
-  type StreamDeckKeyAction,
-  type StreamDeckPage,
-  type StreamDeckSettings,
-} from "@t3tools/contracts";
+import { ProviderDriverKind } from "@t3tools/contracts/providerInstance";
+import type {
+  StreamDeckKeyAction,
+  StreamDeckPage,
+  StreamDeckSettings,
+} from "@t3tools/contracts/streamDeck";
 import { msg } from "gt-react";
 
 import type { DeckKeyAction } from "./streamDeckFaces";

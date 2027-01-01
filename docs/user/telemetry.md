@@ -1,38 +1,52 @@
-# Product usage data and diagnostics
+# Privacy and telemetry
 
-Bonfire sends nothing by default. Product usage events and relay connection traces are sent only to a telemetry endpoint or relay you configure yourself. Prompts, responses, file contents, and credentials are never included (unless you explicitly approve an [agent feedback](#agent-feedback) card with conversation text attached).
+Bonfire sends nothing by default. Product usage events and relay connection traces are sent only to a telemetry endpoint or relay you configure yourself. Prompts, replies, file contents, credentials and repository names are never included (unless you explicitly approve an [agent feedback](#agent-feedback) card with conversation text attached).
 
-## Product usage events
+When `T3CODE_TELEMETRY_KEY` and `T3CODE_TELEMETRY_HOST` are both set, choose a level in **Settings → General → Privacy & telemetry** on web or desktop:
 
-When `T3CODE_TELEMETRY_KEY` and `T3CODE_TELEMETRY_HOST` are both set, the server sends usage events to that host under a hashed random install ID (plus a hashed Bonfire Connect account ID when signed in, and random client device IDs). Events contain provider, catalog model name (non-catalog models report as custom), reasoning effort, permission mode, turn/request outcome, duration, release channel, and token counts.
+- **Minimal** (default) sends individual events with device and app details, provider, catalog model, permissions, tool names, outcomes, timings and token counts. Vendor lists can include early-access models. Custom names become labels. Connection diagnostics are on.
+- **Full** adds filtered custom model names, sign-in type, enabled providers, changed setting names, tool counts, performance and automatic error reports. **Assume a custom name can identify your company or deployment.**
+- **Off** stops usage events, automatic error reports, connection diagnostics and agent feedback delivery. Queued events are dropped. In-flight requests can finish. Provider requests, update checks, mobile reports, local logs and your own exports have separate controls.
 
-## Disable telemetry
+## Check other devices
 
-- **Server / CLI**: Set `T3CODE_TELEMETRY_ENABLED=false` or `DO_NOT_TRACK=1` before starting (`DO_NOT_TRACK=1` takes precedence). CI environments (`CI`, `GITHUB_ACTIONS`, `GITLAB_CI`, `JENKINS_URL`) disable telemetry by default unless `T3CODE_TELEMETRY_ENABLED=true`.
-- **Desktop app**: Export `T3CODE_TELEMETRY_ENABLED=false` or `DO_NOT_TRACK=1` in your shell profile (macOS/Linux) or user environment variables (Windows) and restart.
-- **Managed policy**: Administrators can set `"telemetry": false` in [managed policy](./managed-policy.md#other-capabilities) for servers and desktop apps.
-- **Mobile app**: Toggle **Send crash reports** and **Send connection traces** separately in **Settings → About Bonfire → Diagnostics**.
+Settings lists computers that differ from this device. Changes apply to connected, writable, unlocked hosts. Check which hosts accepted the change. Applying Full can immediately raise connected hosts on Minimal. Raising a host from Off needs confirmation. Reconnecting can lower a host's level if your choice is newer, never raise it.
 
-## Relay connection diagnostics
+Check offline or read-only hosts directly. Hosts that predate the three levels ignore your saved choice. To opt out, set `T3CODE_TELEMETRY_ENABLED=false` on those hosts.
 
-Bonfire Connect sends connection timings, request paths, environment/thread IDs, and error types (no addresses, logs, or stack frames) to the relay you configure. Disabled by the server telemetry opt-outs above or by `T3CODE_OTEL_SDK_DISABLED` / `OTEL_SDK_DISABLED`.
+## Environment variables and managed policies
+
+Set `T3CODE_TELEMETRY_ENABLED=false` before starting a server. For a service put it in [`service.env`](./background-service.md#configure-the-service-environment) and run `bonfire service restart`. For desktop set it in your login shell or PowerShell profile and restart. For WSL set it in Windows user environment variables. Check that Settings shows a locked level.
+
+Precedence, highest first:
+
+1. [Managed policy](./managed-policy.md#other-capabilities) disabling telemetry
+2. `DO_NOT_TRACK=1`
+3. `T3CODE_TELEMETRY_ENABLED=false`
+4. `T3CODE_TELEMETRY_TIER` (`off`, `minimal` or `full`, invalid values mean Off)
+5. `T3CODE_TELEMETRY_ENABLED=true` (can override saved Off)
+6. CI detection (Off), then saved choice
+
+## Separate diagnostics
+
+- On mobile disable **Send crash reports** and **Send connection traces** in **Settings → About Bonfire → Diagnostics**. Host settings don't control these. Crash reports can include messages, stack traces and IDs. Review local reports before sharing.
+- At Minimal and Full, Bonfire Connect traces include timings, request paths, thread and environment IDs, session ID, version and error types, and go only to the relay you configure. Also disabled by `T3CODE_OTEL_SDK_DISABLED` / `OTEL_SDK_DISABLED`.
+- **Settings → Sharing & access → Publish agent activity** shares project and thread titles, models and status with the relay for [phone alerts](./remote-access.md#mobile-notifications). Turn it off separately on each host.
+
+## Your data
+
+Usage events are tied to a hashed random install ID (plus a hashed Bonfire Connect account ID when signed in, and random client device IDs). Bonfire runs no telemetry or relay service of its own, so any data you send lives only on the endpoints you configured. Turning telemetry off leaves previously sent data in place there.
 
 ## Agent feedback
 
-Ask your agent to report a Bonfire bug or missing capability to the Bonfire team. Choose how reports are sent in **Settings → Maintenance → Agent feedback**.
-
-- **When I ask** (default) shows you a report when you ask for one. Nothing is sent until you approve it.
-- **Off** disables feedback tools and `bonfire feedback`.
-- **Automatic** also lets agents report Bonfire problems on their own. These reports can include the problem kind, tool or command name, error code, provider, and model. They exclude report and conversation text. This mode enables `bonfire feedback` CLI reporting (up to 10 reports per hour).
-
-Approval cards show exact payloads (expected/actual/workaround, turn outline with no text, and optional **Include the conversation** up to 16 KB). File paths, usernames, hostnames, git remotes, and secret-like strings are scrubbed before saving, and reports use one-off random IDs. Inspect local reports with `bonfire feedback list [--json]`.
-
-## Agent activity for mobile notifications
-
-**Settings → Sharing & access → Publish agent activity** sends project/thread titles, model names, and turn status to the Bonfire Connect relay for [mobile notifications and live activities](./mobile-notifications.md). This is independent of telemetry—turn it off directly on the host if you don't want it.
+In **Settings → Maintenance → Agent feedback**, choose **Off**, **When I ask** (default) or **Automatic**. Review redactions before approving. **Include the conversation** adds up to 16 KB of text. Automatic reports omit conversation and free-form text but can include tool names, error codes, provider and model. Reports stay local when telemetry is Off. Inspect them with `bonfire feedback list`.
 
 ## Export diagnostics to your own OpenTelemetry receiver
 
-Open **Settings → Maintenance → Diagnostics** (per environment) and enter OTLP HTTP endpoints (e.g. `http://localhost:4318/v1/traces`), save, and restart the server. Use **Test** to verify connectivity.
+This sends traces, metrics, and logs to a receiver that you run. It is separate from Bonfire telemetry, and Off does not stop it.
 
-`T3CODE_OTLP_*_URL` and standard `OTEL_EXPORTER_OTLP_*` env vars override saved settings (use `T3CODE_OTLP_HEADERS` / `T3CODE_OTLP_PROTOCOL=http/protobuf` or the standard `OTEL_EXPORTER_OTLP_*` equivalents for auth and protobuf). Saved endpoints are sent without headers (neither `T3CODE_OTLP_HEADERS` nor `OTEL_EXPORTER_OTLP_*HEADERS`). For a collector that needs auth headers, set its endpoint with `T3CODE_OTLP_*_URL` plus `T3CODE_OTLP_HEADERS`, or with `OTEL_EXPORTER_OTLP_ENDPOINT` / `OTEL_EXPORTER_OTLP_<SIGNAL>_ENDPOINT` plus the matching `OTEL_EXPORTER_OTLP_[<SIGNAL>_]HEADERS`.
+Open **Settings → Maintenance → Diagnostics** (per environment), enter OTLP HTTP endpoints (for example `http://localhost:4318/v1/traces`), save, and restart the server. Use **Test** to check the connection.
+
+`T3CODE_OTLP_*_URL` and the standard `OTEL_EXPORTER_OTLP_*` variables override saved settings. For auth and protobuf, use `T3CODE_OTLP_HEADERS` / `T3CODE_OTLP_PROTOCOL=http/protobuf` or the standard `OTEL_EXPORTER_OTLP_*` equivalents.
+
+Saved endpoints are sent without headers. For a receiver that needs auth headers, set its endpoint with `T3CODE_OTLP_*_URL` plus `T3CODE_OTLP_HEADERS`, or with `OTEL_EXPORTER_OTLP_ENDPOINT` / `OTEL_EXPORTER_OTLP_<SIGNAL>_ENDPOINT` plus the matching `OTEL_EXPORTER_OTLP_[<SIGNAL>_]HEADERS`.

@@ -1,10 +1,10 @@
+import type { ProjectId } from "@t3tools/contracts/baseSchemas";
 import {
   SecretVaultError,
   VaultEntry,
   VaultValue,
-  type ProjectId,
   type VaultMutation,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/secretVault";
 import * as Context from "effect/Context";
 import * as Aead from "effect/crypto/Aead";
 import * as SecureRandom from "effect/crypto/SecureRandom";

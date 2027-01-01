@@ -1,11 +1,6 @@
-import {
-  EnvironmentId,
-  ProviderDriverKind,
-  ProviderInstanceId,
-  RuntimeRequestId,
-  ThreadId,
-  type StreamDeckKeyAction,
-} from "@t3tools/contracts";
+import { EnvironmentId, RuntimeRequestId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import { ProviderDriverKind, ProviderInstanceId } from "@t3tools/contracts/providerInstance";
+import type { StreamDeckKeyAction } from "@t3tools/contracts/streamDeck";
 import { mSource } from "gt-react";
 import { describe, expect, it, vi } from "vite-plus/test";
 

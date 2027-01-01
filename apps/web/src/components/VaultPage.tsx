@@ -1,5 +1,6 @@
 import { useAtomValue } from "@effect/atom-react";
-import type { EnvironmentId, VaultEntry, VaultMutation } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { VaultEntry, VaultMutation } from "@t3tools/contracts/secretVault";
 import { T, useGT, Var } from "gt-react";
 import {
   CheckIcon,

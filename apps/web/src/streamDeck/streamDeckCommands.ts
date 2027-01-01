@@ -1,9 +1,9 @@
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 import type {
   KeybindingCommand,
   KeybindingShortcut,
   ResolvedKeybindingsConfig,
-  ScopedThreadRef,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/keybindings";
 
 import { effectiveShortcutsForCommand, formatShortcutLabel } from "../keybindings";
 import { isEditableFocused } from "../lib/editableFocus";
