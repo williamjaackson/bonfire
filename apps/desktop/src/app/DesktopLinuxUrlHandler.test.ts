@@ -239,10 +239,16 @@ describe("DesktopLinuxUrlHandler", () => {
         assert.equal(recorded.files.length, 1);
         assert.equal(
           recorded.files[0]?.path,
-          "/home/alice/.local/share/applications/io.github.williamjaackson.bonfire.desktop",
+          `/home/alice/.local/share/applications/io.github.williamjaackson.bonfire.desktop.${process.pid}.tmp`,
         );
         assert.include(recorded.files[0]?.content, `Exec=${HANDLER_PATH} %U`);
         assert.include(recorded.files[0]?.content, "MimeType=x-scheme-handler/bonfire;");
+        assert.deepEqual(recorded.renames, [
+          {
+            from: recorded.files[0]?.path,
+            to: "/home/alice/.local/share/applications/io.github.williamjaackson.bonfire.desktop",
+          },
+        ]);
         assert.deepEqual(recorded.commands, [
           {
             command: "update-desktop-database",
@@ -269,7 +275,7 @@ describe("DesktopLinuxUrlHandler", () => {
 
       assert.equal(recorded.files[0]?.content, CURRENT_HANDLER);
       assert.notInclude(CURRENT_HANDLER, "T3CODE_HOME");
-      assert.deepEqual(recorded.renames, [{ from: recorded.files[0]?.path, to: HANDLER_PATH }]);
+      assert.deepEqual(recorded.renames[0], { from: recorded.files[0]?.path, to: HANDLER_PATH });
       assert.include(recorded.files[1]?.content, `Exec=${HANDLER_PATH} %U`);
 
       const refreshed = emptyRecording();
@@ -281,7 +287,7 @@ describe("DesktopLinuxUrlHandler", () => {
         refreshed.files[0]?.content,
         `[ -n "$T3CODE_HOME" ] || export T3CODE_HOME='/home/alice/Bonfire'"'"'s $HOME'`,
       );
-      assert.deepEqual(refreshed.renames, [{ from: refreshed.files[0]?.path, to: HANDLER_PATH }]);
+      assert.deepEqual(refreshed.renames[0], { from: refreshed.files[0]?.path, to: HANDLER_PATH });
     });
   });
 
@@ -312,12 +318,12 @@ describe("DesktopLinuxUrlHandler", () => {
       yield* runRegister(recorded, { environment: { appImagePath: Option.none() } });
 
       // xdg-open's generic path takes the first Exec word without unquoting it.
-      const entry = recorded.files.find(({ path }) => path.endsWith(".desktop"))?.content ?? "";
+      const entry = recorded.files[0]?.content ?? "";
       const command = /^Exec=(\S+)/mu.exec(entry)?.[1];
       assert.match(command ?? "", /^\/[^"]*\/[^/"]+$/u);
       assert.notEqual(command, "/opt/Bonfire");
       assert.equal(recorded.links[0]?.target, process.execPath);
-      assert.deepEqual(recorded.renames, [{ from: recorded.links[0]?.path, to: command }]);
+      assert.deepEqual(recorded.renames[0], { from: recorded.links[0]?.path, to: command });
     }).pipe(
       Effect.ensuring(
         Effect.sync(() => {
